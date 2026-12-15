@@ -9,6 +9,9 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Generar debug.keystore
+        run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - name: Permisos de Gradle
         run: chmod +x gradlew
       - name: Compilar APK
