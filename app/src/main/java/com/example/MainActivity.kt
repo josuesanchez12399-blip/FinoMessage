@@ -43,6 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.ui.theme.FinoMessageTheme
 import com.example.ui.theme.PureBlack
 import org.json.JSONObject
@@ -190,8 +193,19 @@ fun FinoMessageHost() {
     }
   }
 
-  DisposableEffect(Unit) {
+  val lifecycleOwner = LocalLifecycleOwner.current
+
+  DisposableEffect(lifecycleOwner) {
+    val observer = LifecycleEventObserver { _, event ->
+      when (event) {
+        Lifecycle.Event.ON_RESUME -> webViewRef?.onResume()
+        Lifecycle.Event.ON_PAUSE -> webViewRef?.onPause()
+        else -> Unit
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
     onDispose {
+      lifecycleOwner.lifecycle.removeObserver(observer)
       offlineManager.destroy()
       pendingFileCallback?.onReceiveValue(null)
       pendingFileCallback = null
@@ -231,6 +245,10 @@ fun FinoMessageHost() {
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             useWideViewPort = true
             loadWithOverviewMode = true
+            setSupportZoom(false)
+            builtInZoomControls = false
+            displayZoomControls = false
+            setGeolocationEnabled(false)
           }
 
           addJavascriptInterface(OfflineBridgeJs(offlineManager), "AndroidOffline")
