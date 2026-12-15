@@ -1,0 +1,357 @@
+package com.example
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.pm.PackageManager
+import android.graphics.Color as AndroidColor
+import android.net.Uri
+import android.os.Bundle
+import android.view.ViewGroup
+import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import com.example.ui.theme.FinoMessageTheme
+import com.example.ui.theme.PureBlack
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+
+class MainActivity : ComponentActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+      navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
+    )
+    setContent {
+      FinoMessageTheme {
+        FinoMessageHost()
+      }
+    }
+  }
+}
+
+private const val FINO_ORIGIN_HOST = "finomessage.local"
+private const val FINO_ENTRY_URL = "https://$FINO_ORIGIN_HOST/index.html"
+
+private class OfflineBridgeJs(private val manager: OfflineMeshManager) {
+  @JavascriptInterface fun getCapabilities(): String = manager.getCapabilitiesJson()
+
+  @JavascriptInterface fun requestPermissions(scope: String) = manager.requestPermissionsForScope(scope)
+
+  @JavascriptInterface fun startBluetooth(room: String, user: String) = manager.startBluetoothNode(room, user)
+
+  @JavascriptInterface fun scanBluetooth() = manager.scanBluetoothDevices()
+
+  @JavascriptInterface fun connectBluetooth(address: String) = manager.connectBluetoothDevice(address)
+
+  @JavascriptInterface fun makeDiscoverable() = manager.makeBluetoothDiscoverable()
+
+  @JavascriptInterface fun startWifiLan(room: String, user: String) = manager.startWifiLanNode(room, user)
+
+  @JavascriptInterface fun startHotspot() = manager.startLocalHotspot()
+
+  @JavascriptInterface fun stopHotspot() = manager.stopLocalHotspot()
+
+  @JavascriptInterface fun discoverWifiDirect() = manager.discoverWifiDirectPeers()
+
+  @JavascriptInterface fun connectWifiDirect(address: String) = manager.connectWifiDirectPeer(address)
+
+  @JavascriptInterface fun sendFrame(jsonLine: String) = manager.sendFrame(jsonLine)
+
+  @JavascriptInterface fun stopAll() = manager.stopAll()
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun FinoMessageHost() {
+  val context = LocalContext.current
+  var webViewRef by remember { mutableStateOf<WebView?>(null) }
+  var pendingFileCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+  var pendingPermissionRequest by remember { mutableStateOf<PermissionRequest?>(null) }
+  var pendingOfflineScope by remember { mutableStateOf<String?>(null) }
+
+  val pickImageLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+      pendingFileCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+      pendingFileCallback = null
+    }
+
+  val discoverableLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { _ -> }
+
+  val mediaPermissionsLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+      val request = pendingPermissionRequest
+      pendingPermissionRequest = null
+      if (request != null) {
+        val grantedResources =
+          request.resources.filter { resource ->
+            when (resource) {
+              PermissionRequest.RESOURCE_VIDEO_CAPTURE ->
+                results[Manifest.permission.CAMERA] == true ||
+                  ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                    PackageManager.PERMISSION_GRANTED
+              PermissionRequest.RESOURCE_AUDIO_CAPTURE ->
+                results[Manifest.permission.RECORD_AUDIO] == true ||
+                  ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                    PackageManager.PERMISSION_GRANTED
+              else -> false
+            }
+          }
+        if (grantedResources.isNotEmpty()) {
+          request.grant(grantedResources.toTypedArray())
+        } else {
+          request.deny()
+        }
+      }
+    }
+
+  val offlinePermissionsLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+      val scope = pendingOfflineScope ?: "bluetooth"
+      pendingOfflineScope = null
+      val granted = results.values.any { it }
+      val payload =
+        JSONObject()
+          .put("type", "permissions")
+          .put("scope", scope)
+          .put("granted", granted)
+          .toString()
+      webViewRef?.evaluateJavascript(
+        "window.onOfflineBridgeEvent && window.onOfflineBridgeEvent(${JSONObject.quote(payload)})",
+        null,
+      )
+    }
+
+  val offlineManager =
+    remember {
+      OfflineMeshManager(
+        context = context,
+        onEventToWeb = { obj ->
+          val quoted = JSONObject.quote(obj.toString())
+          webViewRef?.evaluateJavascript(
+            "window.onOfflineBridgeEvent && window.onOfflineBridgeEvent($quoted)",
+            null,
+          )
+        },
+        onRequestPermissions = { scope, permissions ->
+          pendingOfflineScope = scope
+          offlinePermissionsLauncher.launch(permissions)
+        },
+        onLaunchDiscoverable = { intent ->
+          discoverableLauncher.launch(intent)
+        },
+      )
+    }
+
+  BackHandler {
+    val wv = webViewRef
+    if (wv != null) {
+      wv.evaluateJavascript("window.handleAndroidBack && window.handleAndroidBack()") { result ->
+        if (result != "true") {
+          (context as? Activity)?.finish()
+        }
+      }
+    } else {
+      (context as? Activity)?.finish()
+    }
+  }
+
+  DisposableEffect(Unit) {
+    onDispose {
+      offlineManager.destroy()
+      pendingFileCallback?.onReceiveValue(null)
+      pendingFileCallback = null
+      pendingPermissionRequest?.deny()
+      pendingPermissionRequest = null
+      webViewRef?.destroy()
+      webViewRef = null
+    }
+  }
+
+  Box(
+    modifier =
+      Modifier
+        .fillMaxSize()
+        .background(PureBlack)
+        .windowInsetsPadding(WindowInsets.safeDrawing)
+        .imePadding()
+  ) {
+    AndroidView(
+      modifier = Modifier.fillMaxSize().testTag("finomessage_webview"),
+      factory = { ctx ->
+        WebView(ctx).apply {
+          layoutParams =
+            ViewGroup.LayoutParams(
+              ViewGroup.LayoutParams.MATCH_PARENT,
+              ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+          setBackgroundColor(AndroidColor.parseColor("#050505"))
+
+          settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowFileAccess = true
+            cacheMode = WebSettings.LOAD_DEFAULT
+            mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            useWideViewPort = true
+            loadWithOverviewMode = true
+          }
+
+          addJavascriptInterface(OfflineBridgeJs(offlineManager), "AndroidOffline")
+
+          webViewClient =
+            object : WebViewClient() {
+              override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?,
+              ): WebResourceResponse? {
+                val uri = request?.url ?: return null
+                if (uri.scheme == "https" && uri.host == FINO_ORIGIN_HOST) {
+                  val headers = mapOf("Access-Control-Allow-Origin" to "*")
+                  return try {
+                    when (uri.path) {
+                      "/index.html", "/" ->
+                        WebResourceResponse(
+                          "text/html",
+                          "UTF-8",
+                          200,
+                          "OK",
+                          headers,
+                          ctx.assets.open("finomessage.html"),
+                        )
+                      "/pou_idle.png" ->
+                        WebResourceResponse(
+                          "image/png",
+                          null,
+                          200,
+                          "OK",
+                          headers,
+                          ctx.assets.open("pou_idle.png"),
+                        )
+                      "/pou_talk.png" ->
+                        WebResourceResponse(
+                          "image/png",
+                          null,
+                          200,
+                          "OK",
+                          headers,
+                          ctx.assets.open("pou_talk.png"),
+                        )
+                      else ->
+                        WebResourceResponse(
+                          "text/plain",
+                          "UTF-8",
+                          404,
+                          "Not Found",
+                          headers,
+                          ByteArrayInputStream(ByteArray(0)),
+                        )
+                    }
+                  } catch (_: Exception) {
+                    WebResourceResponse(
+                      "text/plain",
+                      "UTF-8",
+                      500,
+                      "Error",
+                      headers,
+                      ByteArrayInputStream(ByteArray(0)),
+                    )
+                  }
+                }
+                return null
+              }
+            }
+
+          webChromeClient =
+            object : WebChromeClient() {
+              override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?,
+              ): Boolean {
+                pendingFileCallback?.onReceiveValue(null)
+                pendingFileCallback = filePathCallback
+                pickImageLauncher.launch(
+                  PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+                return true
+              }
+
+              override fun onPermissionRequest(request: PermissionRequest?) {
+                if (request == null) return
+                post {
+                  val needed = mutableListOf<String>()
+                  for (res in request.resources) {
+                    when (res) {
+                      PermissionRequest.RESOURCE_VIDEO_CAPTURE -> {
+                        if (
+                          ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) !=
+                            PackageManager.PERMISSION_GRANTED
+                        ) {
+                          needed.add(Manifest.permission.CAMERA)
+                        }
+                      }
+                      PermissionRequest.RESOURCE_AUDIO_CAPTURE -> {
+                        if (
+                          ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) !=
+                            PackageManager.PERMISSION_GRANTED
+                        ) {
+                          needed.add(Manifest.permission.RECORD_AUDIO)
+                        }
+                      }
+                    }
+                  }
+                  if (needed.isEmpty()) {
+                    request.grant(request.resources)
+                  } else {
+                    pendingPermissionRequest?.deny()
+                    pendingPermissionRequest = request
+                    mediaPermissionsLauncher.launch(needed.toTypedArray())
+                  }
+                }
+              }
+            }
+
+          loadUrl(FINO_ENTRY_URL)
+          webViewRef = this
+        }
+      },
+    )
+  }
+}

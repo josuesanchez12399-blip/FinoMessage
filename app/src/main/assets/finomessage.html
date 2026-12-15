@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <title>FinoMessage</title>
+
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Gun.js & PeerJS CDNs (used in Internet mode; offline modes work without them) -->
+  <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <style>
+    :root {
+      --bg-pure: #050505;
+      --bg-charcoal: #1c1c1e;
+      --bg-graphite: #2c2c2e;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.10);
+      --glass-bg-dark: rgba(18, 18, 20, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-border-soft: rgba(255, 255, 255, 0.10);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-muted: #6e6e73;
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --blur-glass: blur(20px);
+      --blur-heavy: blur(32px);
+      --radius-card: 26px;
+      --radius-bubble: 22px;
+      --transition-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-pure);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient monochrome silver & charcoal aura */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: #050505;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.75;
+      will-change: transform;
+      animation: orbFloat 18s ease-in-out infinite alternate;
+    }
+
+    .ambient-orb.orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -90px;
+      right: -70px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(44, 44, 46, 0.36) 48%, rgba(5, 5, 5, 0) 74%);
+    }
+
+    .ambient-orb.orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -110px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(190, 190, 200, 0.11) 0%, rgba(28, 28, 30, 0.55) 52%, rgba(5, 5, 5, 0) 76%);
+      animation-delay: -6s;
+      animation-duration: 22s;
+    }
+
+    .ambient-orb.orb-3 {
+      width: 240px;
+      height: 240px;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(44, 44, 46, 0.22) 55%, rgba(5, 5, 5, 0) 75%);
+      animation-delay: -11s;
+      animation-duration: 26s;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -22px, 0) scale(1.06); }
+      100% { transform: translate3d(-16px, 20px, 0) scale(0.96); }
+    }
+
+    /* Core Liquid Glass surface utility */
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+        0 14px 38px rgba(0, 0, 0, 0.58);
+    }
+
+    .glass-interactive {
+      transition: transform 0.18s var(--transition-spring), background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .glass-interactive:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.30);
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px) scale(0.99);
+      transition: opacity 0.36s var(--transition-spring), transform 0.36s var(--transition-spring);
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ---------------- ENTRY SCREEN ---------------- */
+    .entry-screen {
+      justify-content: space-between;
+      padding: calc(20px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-pill-badge {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    .icon-circle-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      background: var(--glass-bg);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .icon-circle-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .entry-center {
+      margin: auto 0;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 8vw, 2.65rem);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      line-height: 1.08;
+      background: linear-gradient(180deg, #ffffff 0%, #b4b4bb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.74rem;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .entry-card {
+      border-radius: var(--radius-card);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 3-way Transport Segment (Internet / Bluetooth / Zona Wi-Fi) */
+    .transport-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 18px;
+      background: rgba(10, 10, 12, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .segment-btn {
+      height: 40px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.24s var(--transition-spring);
+    }
+
+    .segment-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .segment-btn.active {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.08));
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .transport-hint {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.4;
+      padding: 0 4px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
+    .field-label {
+      font-size: 0.70rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .ghost-mini-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .glass-input {
+      width: 100%;
+      height: 50px;
+      padding: 0 16px;
+      border-radius: 16px;
+      background: rgba(10, 10, 12, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.22s ease, background 0.22s ease;
+    }
+
+    .glass-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .glass-input:focus {
+      border-color: rgba(255, 255, 255, 0.38);
+      background: rgba(28, 28, 30, 0.62);
+    }
+
+    .btn-primary-glass {
+      height: 52px;
+      width: 100%;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.93rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .entry-footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      line-height: 1.45;
+    }
+
+    /* ---------------- CHAT SCREEN ---------------- */
+    .chat-screen {
+      height: 100%;
+    }
+
+    .chat-header {
+      margin: calc(10px + env(safe-area-inset-top)) 14px 8px;
+      padding: 10px 12px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .room-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .room-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .room-name {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .transport-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .room-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--text-muted);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .status-dot.online {
+      background: #f5f5f7;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Messages */
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .messages-scroll::-webkit-scrollbar { width: 0; height: 0; }
+
+    .empty-chat-state {
+      margin: auto;
+      text-align: center;
+      max-width: 280px;
+      padding: 22px 18px;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-chat-state h3 {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 500;
+    }
+
+    .empty-chat-state p {
+      font-size: 0.80rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      animation: msgIn 0.28s var(--transition-spring) both;
+    }
+
+    .msg-row.mine { align-self: flex-end; align-items: flex-end; }
+    .msg-row.theirs { align-self: flex-start; align-items: flex-start; }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .msg-sender {
+      font-size: 0.67rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin: 0 10px 4px;
+      font-weight: 500;
+    }
+
+    .msg-bubble {
+      padding: 11px 15px;
+      border-radius: var(--radius-bubble);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      word-break: break-word;
+    }
+
+    .msg-row.mine .msg-bubble {
+      background: linear-gradient(145deg, rgba(245, 245, 247, 0.18) 0%, rgba(220, 220, 226, 0.09) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom-right-radius: 7px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 24px rgba(0, 0, 0, 0.42);
+      color: #ffffff;
+    }
+
+    .msg-row.theirs .msg-bubble {
+      background: rgba(28, 28, 30, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-bottom-left-radius: 7px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.48);
+      color: #e5e5ea;
+    }
+
+    .msg-bubble.has-image { padding: 6px; }
+    .msg-text { font-size: 0.93rem; line-height: 1.46; white-space: pre-wrap; }
+
+    .msg-image {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 17px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .msg-time {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      margin: 4px 10px 0;
+    }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 6px 14px calc(12px + env(safe-area-inset-bottom));
+      z-index: 5;
+    }
+
+    .composer-bar {
+      padding: 7px;
+      border-radius: 30px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .composer-input {
+      flex: 1;
+      min-height: 44px;
+      max-height: 112px;
+      padding: 11px 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      line-height: 1.38;
+      resize: none;
+      outline: none;
+    }
+
+    .composer-input::placeholder { color: var(--text-muted); }
+
+    .send-circle-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.10));
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .send-circle-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ---------------- OFFLINE CONNECTION DRAWER (BLUETOOTH / ZONA WI-FI) ---------------- */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 5, 5, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .overlay-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .glass-sheet-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: 84vh;
+      overflow-y: auto;
+      border-radius: 30px;
+      padding: 24px 20px 20px;
+      background: rgba(20, 20, 22, 0.88);
+      backdrop-filter: var(--blur-heavy);
+      -webkit-backdrop-filter: var(--blur-heavy);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 28px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.32s var(--transition-spring);
+    }
+
+    .overlay-backdrop.open .glass-sheet-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sheet-title {
+      font-family: var(--font-serif);
+      font-size: 1.42rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .offline-status-box {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.80rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .offline-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-glass-action {
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.80rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-glass-action.primary {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.09));
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .device-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .device-row {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .device-row-info {
+      min-width: 0;
+    }
+
+    .device-row-name {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .device-row-sub {
+      font-size: 0.70rem;
+      color: var(--text-muted);
+    }
+
+    .device-connect-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .hotspot-cred-card {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hotspot-cred-card code {
+      font-family: monospace;
+      font-size: 0.90rem;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    /* ---------------- INTERACTIVE POU ASSISTANT ---------------- */
+    .pou-fab-dock {
+      position: fixed;
+      right: 16px;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      touch-action: none;
+    }
+
+    .pou-speech-bubble {
+      max-width: 228px;
+      padding: 10px 14px;
+      border-radius: 18px 18px 4px 18px;
+      background: rgba(22, 22, 24, 0.90);
+      backdrop-filter: var(--blur-glass);
+      -webkit-backdrop-filter: var(--blur-glass);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 12px 28px rgba(0, 0, 0, 0.72);
+      font-size: 0.78rem;
+      line-height: 1.42;
+      color: #f5f5f7;
+      opacity: 0;
+      transform: translateY(6px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.26s ease, transform 0.26s var(--transition-spring);
+    }
+
+    .pou-speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .pou-orb-btn {
+      width: 72px;
+      height: 66px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      cursor: grab;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+      transition: transform 0.20s var(--transition-spring);
+      animation: pouIdle 3.4s ease-in-out infinite;
+    }
+
+    .pou-orb-btn:active {
+      transform: scale(0.90);
+      cursor: grabbing;
+    }
+
+    .pou-orb-btn.bouncing {
+      animation: pouJump 0.48s var(--transition-spring);
+    }
+
+    .pou-orb-btn.talking {
+      animation: pouTalkBob 0.26s ease-in-out infinite alternate;
+    }
+
+    @keyframes pouIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes pouTalkBob {
+      0% { transform: translateY(0) scale(1, 1); }
+      100% { transform: translateY(-3px) scale(1.02, 0.98); }
+    }
+
+    @keyframes pouJump {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.12, 0.90) translateY(-10px); }
+      70% { transform: scale(0.95, 1.06) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .pou-char-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Pou Guide Modal */
+    .pou-hero-stage {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .pou-hero-avatar {
+      width: 74px;
+      height: 68px;
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+      transition: transform 0.18s var(--transition-spring);
+    }
+
+    .pou-hero-avatar:active {
+      transform: scale(0.92);
+    }
+
+    .pou-hero-text h3 {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .pou-hero-text p {
+      font-size: 0.80rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .pou-guide-chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pou-guide-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pou-guide-answer {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      font-size: 0.83rem;
+      line-height: 1.52;
+      color: #f5f5f7;
+    }
+
+    /* ---------------- TUTORIAL MODAL ---------------- */
+    .tutorial-card {
+      width: 100%;
+      max-width: 376px;
+      border-radius: 30px;
+      padding: 26px 22px 22px;
+      background: rgba(20, 20, 22, 0.86);
+      backdrop-filter: var(--blur-heavy);
+      -webkit-backdrop-filter: var(--blur-heavy);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 28px 60px rgba(0, 0, 0, 0.82);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tutorial-top-row { display: flex; align-items: center; justify-content: space-between; }
+    .tutorial-badge { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-secondary); }
+    .tutorial-dots { display: flex; gap: 6px; }
+    .tutorial-dot { width: 16px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.16); transition: all 0.26s ease; }
+    .tutorial-dot.active { width: 28px; background: #f5f5f7; }
+
+    .tutorial-icon-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+    }
+    .tutorial-icon-wrap svg { width: 25px; height: 25px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+
+    .tutorial-title { font-family: var(--font-serif); font-size: 1.52rem; font-weight: 600; color: #ffffff; }
+    .tutorial-body { font-size: 0.89rem; line-height: 1.58; color: var(--text-secondary); min-height: 62px; }
+
+    .tutorial-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .btn-glass-secondary {
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+    }
+    .btn-glass-next {
+      flex: 1;
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.09));
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.87rem;
+      font-weight: 600;
+    }
+
+    /* ---------------- CALL OVERLAY ---------------- */
+    .call-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #050505;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+
+    .call-overlay.open { opacity: 1; pointer-events: auto; }
+
+    .remote-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #050505;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .remote-video.visible { opacity: 1; }
+
+    .local-video-pip {
+      position: absolute;
+      top: calc(82px + env(safe-area-inset-top));
+      right: 16px;
+      width: 104px;
+      height: 146px;
+      border-radius: 20px;
+      object-fit: cover;
+      background: #1c1c1e;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transform: scaleX(-1);
+      z-index: 4;
+      display: none;
+    }
+    .local-video-pip.visible { display: block; }
+
+    .call-stage-bg {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .call-avatar-ring {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 2.6rem;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      animation: pulseRing 2.6s ease-in-out infinite;
+      margin-bottom: 22px;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.04), 0 0 0 22px rgba(255, 255, 255, 0.015); }
+      50% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0.06), 0 0 0 36px rgba(255, 255, 255, 0.02); }
+    }
+
+    .call-top-bar { position: relative; z-index: 5; padding: calc(18px + env(safe-area-inset-top)) 20px 12px; display: flex; justify-content: space-between; align-items: center; }
+    .call-pill-info { padding: 8px 16px; border-radius: 999px; font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-primary); }
+    .call-peer-name { font-family: var(--font-serif); font-size: 1.85rem; font-weight: 600; color: #ffffff; }
+    .call-timer-text { margin-top: 6px; font-size: 0.88rem; color: var(--text-secondary); letter-spacing: 0.12em; }
+
+    .call-controls-dock {
+      position: relative;
+      z-index: 6;
+      margin: 0 auto calc(26px + env(safe-area-inset-bottom));
+      padding: 12px 16px;
+      border-radius: 36px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .call-ctrl-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+    }
+
+    .call-ctrl-btn.active-toggle { background: #f5f5f7; color: #050505; border-color: #ffffff; }
+    .call-ctrl-btn.hangup { width: 64px; height: 56px; border-radius: 28px; background: rgba(255, 255, 255, 0.92); color: #050505; border-color: #ffffff; }
+    .call-ctrl-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Incoming Call Banner */
+    .incoming-banner {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -140%);
+      width: calc(100% - 28px);
+      max-width: 440px;
+      z-index: 60;
+      padding: 16px 18px;
+      border-radius: 26px;
+      background: rgba(22, 22, 24, 0.90);
+      backdrop-filter: var(--blur-heavy);
+      -webkit-backdrop-filter: var(--blur-heavy);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.36s var(--transition-spring);
+    }
+    .incoming-banner.open { transform: translate(-50%, 0); }
+    .incoming-info h4 { font-family: var(--font-serif); font-size: 1.12rem; color: #ffffff; margin-bottom: 2px; }
+    .incoming-info p { font-size: 0.78rem; color: var(--text-secondary); }
+    .incoming-btns { display: flex; gap: 10px; }
+    .btn-accept-glass { height: 44px; padding: 0 16px; border-radius: 22px; background: #f5f5f7; color: #050505; border: 1px solid #ffffff; font-weight: 600; font-size: 0.82rem; }
+    .btn-decline-glass { height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(255, 255, 255, 0.08); color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.82rem; }
+
+    /* Lightbox */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(5, 5, 5, 0.92);
+      backdrop-filter: blur(22px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .lightbox-overlay.open { opacity: 1; pointer-events: auto; }
+    .lightbox-img { max-width: 100%; max-height: 82vh; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.20); }
+    .lightbox-close { position: absolute; top: calc(18px + env(safe-area-inset-top)); right: 18px; }
+
+    /* Toast */
+    .glass-toast {
+      position: fixed;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 70;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(28, 28, 30, 0.90);
+      backdrop-filter: var(--blur-glass);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s var(--transition-spring);
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .glass-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <main class="app-shell">
+    <!-- ENTRY SCREEN -->
+    <section id="entryScreen" class="screen entry-screen active" aria-label="Acceso a sala">
+      <div class="entry-top">
+        <div class="mode-pill-badge liquid-glass">
+          <span class="status-dot online"></span>
+          <span id="entryModeLabel">Modo Internet</span>
+        </div>
+
+        <button id="openTutorialBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Ver tutorial">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1.9-1.1 1.8"/><circle cx="12" cy="16.8" r="0.6" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+
+      <div class="entry-center">
+        <div class="brand-block">
+          <h1 class="brand-title">FinoMessage</h1>
+          <p class="brand-subtitle">Cristal · Silencio · Sin Fronteras</p>
+        </div>
+
+        <form id="joinForm" class="entry-card liquid-glass" autocomplete="off">
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">Tipo de conexión</span>
+            </div>
+            <div class="transport-segment" role="tablist" aria-label="Modo de conexión">
+              <button type="button" class="segment-btn active" data-mode="internet">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+                Internet
+              </button>
+              <button type="button" class="segment-btn" data-mode="bluetooth">
+                <svg viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+                Bluetooth
+              </button>
+              <button type="button" class="segment-btn" data-mode="wifi">
+                <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+                Zona Wi-Fi
+              </button>
+            </div>
+            <p id="transportHint" class="transport-hint">Chat global en tiempo real y llamadas PeerJS.</p>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="usernameInput" class="field-label">Tu nombre</label>
+            </div>
+            <input id="usernameInput" class="glass-input" type="text" maxlength="28" placeholder="Ej. Valentina" required />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="roomInput" class="field-label">Código de sala</label>
+              <button id="randomRoomBtn" class="ghost-mini-btn" type="button">Generar código</button>
+            </div>
+            <input id="roomInput" class="glass-input" type="text" maxlength="32" placeholder="Ej. sala123" required />
+          </div>
+
+          <button id="joinRoomBtn" class="btn-primary-glass glass-interactive" type="submit">
+            Entrar a la sala
+          </button>
+        </form>
+      </div>
+
+      <p class="entry-footer">
+        Sin cuentas ni claves · Toca a Don Pou en la esquina si necesitas guía
+      </p>
+    </section>
+
+    <!-- CHAT SCREEN -->
+    <section id="chatScreen" class="screen chat-screen" aria-label="Sala de chat">
+      <header class="chat-header liquid-glass">
+        <div class="header-left">
+          <button id="leaveRoomBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Salir de la sala">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div id="openOfflineFromHeader" class="room-meta">
+            <div class="room-title-row">
+              <h2 id="activeRoomTitle" class="room-name">#sala123</h2>
+              <span id="activeTransportChip" class="transport-chip">Red</span>
+            </div>
+            <div class="room-status">
+              <span id="peerStatusDot" class="status-dot"></span>
+              <span id="peerStatusText">Conectando…</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="offlineHubBtn" class="icon-circle-btn glass-interactive hidden" type="button" aria-label="Conexión sin internet" title="Conexión sin internet">
+            <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+          </button>
+          <button id="voiceCallBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Llamada de voz">
+            <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </button>
+          <button id="videoCallBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Videollamada">
+            <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="3" ry="3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="messagesScroll" class="messages-scroll" role="log" aria-live="polite">
+        <div id="emptyChatState" class="empty-chat-state liquid-glass">
+          <h3>Sala preparada</h3>
+          <p id="emptyRoomDesc">Comparte el código <strong id="emptyRoomLabel">sala123</strong> para conversar, enviar fotos o llamar.</p>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form id="composerForm" class="composer-bar liquid-glass">
+          <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+          <button id="pickImageBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Enviar imagen">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
+          </button>
+
+          <textarea id="messageInput" class="composer-input" rows="1" placeholder="Escribe un mensaje…"></textarea>
+
+          <button id="sendMessageBtn" class="send-circle-btn glass-interactive" type="submit" aria-label="Enviar mensaje">
+            <svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING INTERACTIVE POU ASSISTANT -->
+  <div id="pouFabDock" class="pou-fab-dock">
+    <div id="pouSpeechBubble" class="pou-speech-bubble">
+      ¡Hola! Soy Pou. Tócame si necesitas ayuda.
+    </div>
+    <button id="pouOrbBtn" class="pou-orb-btn" type="button" aria-label="Asistente interactivo Pou">
+      <img id="pouFabImg" class="pou-char-img" src="pou_idle.png" alt="Pou asistente" />
+    </button>
+  </div>
+
+  <!-- POU INTERACTIVE GUIDE MODAL -->
+  <div id="pouGuideModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Guía interactiva de Pou">
+    <div class="glass-sheet-card">
+      <div class="sheet-header">
+        <h2 class="sheet-title">Pou · Tu Guía</h2>
+        <button id="closePouGuideBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Cerrar guía">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="pou-hero-stage">
+        <div id="pouModalAvatar" class="pou-hero-avatar" title="Tócame">
+          <img id="pouModalImg" class="pou-char-img" src="pou_idle.png" alt="Pou" />
+        </div>
+        <div class="pou-hero-text">
+          <h3 id="pouMoodTitle">Siempre a tu servicio</h3>
+          <p id="pouContextAdvice">Aquí estoy para guiarte por salas, fotos, llamadas y conexiones sin internet.</p>
+        </div>
+      </div>
+
+      <div id="pouAnswerBox" class="pou-guide-answer hidden"></div>
+
+      <div class="pou-guide-chips">
+        <button type="button" class="pou-guide-btn glass-interactive" data-topic="rooms">
+          <span>¿Cómo entrar y chatear en una sala?</span><span>›</span>
+        </button>
+        <button type="button" class="pou-guide-btn glass-interactive" data-topic="offline">
+          <span>Hablar sin internet (Bluetooth / Zona Wi-Fi)</span><span>›</span>
+        </button>
+        <button type="button" class="pou-guide-btn glass-interactive" data-topic="media">
+          <span>Enviar imágenes y hacer llamadas</span><span>›</span>
+        </button>
+        <button type="button" id="pouOpenOfflineShortcut" class="pou-guide-btn glass-interactive hidden">
+          <span>Abrir panel de conexión Bluetooth / Wi-Fi</span><span>›</span>
+        </button>
+        <button type="button" id="pouReplayTutorialBtn" class="pou-guide-btn glass-interactive">
+          <span>Ver mini tutorial de bienvenida</span><span>›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFLINE BLUETOOTH & ZONA WI-FI HUB MODAL -->
+  <div id="offlineModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Conexión sin internet">
+    <div class="glass-sheet-card">
+      <div class="sheet-header">
+        <h2 id="offlineModalTitle" class="sheet-title">Conexión sin internet</h2>
+        <button id="closeOfflineModalBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Cerrar panel">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="offlineStatusText" class="offline-status-box">
+        Preparando enlace cercano…
+      </div>
+
+      <!-- BLUETOOTH SECTION -->
+      <div id="btSection" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="offline-btn-row">
+          <button id="btScanBtn" type="button" class="btn-glass-action primary glass-interactive">Buscar Bluetooth</button>
+          <button id="btDiscoverableBtn" type="button" class="btn-glass-action glass-interactive">Hacer visible</button>
+        </div>
+        <div id="btDeviceList" class="device-list">
+          <div class="offline-status-box">Pulsa "Buscar Bluetooth" para listar dispositivos emparejados y cercanos.</div>
+        </div>
+      </div>
+
+      <!-- ZONA WI-FI SECTION -->
+      <div id="wifiSection" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="offline-btn-row">
+          <button id="wifiHotspotBtn" type="button" class="btn-glass-action primary glass-interactive">Crear Zona Wi-Fi</button>
+          <button id="wifiDirectBtn" type="button" class="btn-glass-action glass-interactive">Buscar Wi-Fi Direct</button>
+        </div>
+
+        <div id="hotspotCredCard" class="hotspot-cred-card hidden">
+          <span class="field-label">Zona Wi-Fi Activa (Sin internet)</span>
+          <div>Red (SSID): <code id="hotspotSsid">---</code></div>
+          <div>Clave: <code id="hotspotPass">---</code></div>
+          <p style="font-size:0.74rem; color:var(--text-secondary);">Conecta el otro teléfono a esta red y entren con el mismo código de sala.</p>
+        </div>
+
+        <div id="wifiPeerList" class="device-list">
+          <div class="offline-status-box">
+            <strong>Auto-descubrimiento activo:</strong> Si ambos teléfonos comparten Zona Wi-Fi o Wi-Fi Direct con el mismo código de sala, se conectarán solos.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-STEP TUTORIAL MODAL -->
+  <div id="tutorialModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+    <div class="tutorial-card">
+      <div class="tutorial-top-row">
+        <span id="tutorialCounter" class="tutorial-badge">Paso 1 de 3</span>
+        <div class="tutorial-dots" aria-hidden="true">
+          <span class="tutorial-dot active"></span>
+          <span class="tutorial-dot"></span>
+          <span class="tutorial-dot"></span>
+        </div>
+      </div>
+
+      <div id="tutorialIcon" class="tutorial-icon-wrap"></div>
+      <h2 id="tutorialTitle" class="tutorial-title">Salas Instantáneas</h2>
+      <p id="tutorialBody" class="tutorial-body"></p>
+
+      <div class="tutorial-actions">
+        <button id="tutorialSkipBtn" class="btn-glass-secondary glass-interactive" type="button">Omitir</button>
+        <button id="tutorialNextBtn" class="btn-glass-next glass-interactive" type="button">Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INCOMING CALL BANNER -->
+  <div id="incomingCallBanner" class="incoming-banner" role="alertdialog" aria-label="Llamada entrante">
+    <div class="incoming-info">
+      <h4 id="incomingCallerName">Llamada entrante</h4>
+      <p id="incomingCallMode">Voz en tiempo real</p>
+    </div>
+    <div class="incoming-btns">
+      <button id="declineCallBtn" class="btn-decline-glass glass-interactive" type="button">Rechazar</button>
+      <button id="acceptCallBtn" class="btn-accept-glass glass-interactive" type="button">Responder</button>
+    </div>
+  </div>
+
+  <!-- ACTIVE CALL OVERLAY -->
+  <div id="callOverlay" class="call-overlay" aria-label="Llamada activa">
+    <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+    <video id="localVideoPip" class="local-video-pip" autoplay playsinline muted></video>
+
+    <div class="call-top-bar">
+      <span id="callModeBadge" class="call-pill-info liquid-glass">Llamada de voz</span>
+    </div>
+
+    <div id="callStageCenter" class="call-stage-bg">
+      <div id="callAvatarInitial" class="call-avatar-ring">F</div>
+      <h2 id="callPeerName" class="call-peer-name">Conectando…</h2>
+      <p id="callTimer" class="call-timer-text">Estableciendo enlace</p>
+    </div>
+
+    <div class="call-controls-dock liquid-glass">
+      <button id="toggleMicBtn" class="call-ctrl-btn glass-interactive" type="button" aria-label="Silenciar micrófono">
+        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+
+      <button id="toggleCamBtn" class="call-ctrl-btn glass-interactive hidden" type="button" aria-label="Alternar cámara">
+        <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="3" ry="3"/></svg>
+      </button>
+
+      <button id="hangupCallBtn" class="call-ctrl-btn hangup glass-interactive" type="button" aria-label="Colgar llamada">
+        <svg viewBox="0 0 24 24"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX -->
+  <div id="lightboxOverlay" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Vista previa de imagen">
+    <button id="lightboxCloseBtn" class="icon-circle-btn glass-interactive lightbox-close" type="button" aria-label="Cerrar imagen">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <img id="lightboxImage" class="lightbox-img" src="" alt="Imagen compartida" />
+  </div>
+
+  <!-- TOAST -->
+  <div id="glassToast" class="glass-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- DOM REFERENCES ----------
+      const entryScreen = document.getElementById('entryScreen');
+      const chatScreen = document.getElementById('chatScreen');
+      const joinForm = document.getElementById('joinForm');
+      const usernameInput = document.getElementById('usernameInput');
+      const roomInput = document.getElementById('roomInput');
+      const randomRoomBtn = document.getElementById('randomRoomBtn');
+      const openTutorialBtn = document.getElementById('openTutorialBtn');
+      const entryModeLabel = document.getElementById('entryModeLabel');
+      const transportHint = document.getElementById('transportHint');
+      const segmentBtns = Array.from(document.querySelectorAll('.segment-btn'));
+
+      const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+      const openOfflineFromHeader = document.getElementById('openOfflineFromHeader');
+      const activeRoomTitle = document.getElementById('activeRoomTitle');
+      const activeTransportChip = document.getElementById('activeTransportChip');
+      const peerStatusDot = document.getElementById('peerStatusDot');
+      const peerStatusText = document.getElementById('peerStatusText');
+      const offlineHubBtn = document.getElementById('offlineHubBtn');
+      const voiceCallBtn = document.getElementById('voiceCallBtn');
+      const videoCallBtn = document.getElementById('videoCallBtn');
+
+      const messagesScroll = document.getElementById('messagesScroll');
+      const emptyChatState = document.getElementById('emptyChatState');
+      const emptyRoomLabel = document.getElementById('emptyRoomLabel');
+      const emptyRoomDesc = document.getElementById('emptyRoomDesc');
+      const composerForm = document.getElementById('composerForm');
+      const messageInput = document.getElementById('messageInput');
+      const pickImageBtn = document.getElementById('pickImageBtn');
+      const imageFileInput = document.getElementById('imageFileInput');
+
+      // Tutorial
+      const tutorialModal = document.getElementById('tutorialModal');
+      const tutorialCounter = document.getElementById('tutorialCounter');
+      const tutorialIcon = document.getElementById('tutorialIcon');
+      const tutorialTitle = document.getElementById('tutorialTitle');
+      const tutorialBody = document.getElementById('tutorialBody');
+      const tutorialSkipBtn = document.getElementById('tutorialSkipBtn');
+      const tutorialNextBtn = document.getElementById('tutorialNextBtn');
+      const tutorialDots = Array.from(document.querySelectorAll('.tutorial-dot'));
+
+      // Offline Hub
+      const offlineModal = document.getElementById('offlineModal');
+      const offlineModalTitle = document.getElementById('offlineModalTitle');
+      const closeOfflineModalBtn = document.getElementById('closeOfflineModalBtn');
+      const offlineStatusText = document.getElementById('offlineStatusText');
+      const btSection = document.getElementById('btSection');
+      const btScanBtn = document.getElementById('btScanBtn');
+      const btDiscoverableBtn = document.getElementById('btDiscoverableBtn');
+      const btDeviceList = document.getElementById('btDeviceList');
+      const wifiSection = document.getElementById('wifiSection');
+      const wifiHotspotBtn = document.getElementById('wifiHotspotBtn');
+      const wifiDirectBtn = document.getElementById('wifiDirectBtn');
+      const hotspotCredCard = document.getElementById('hotspotCredCard');
+      const hotspotSsid = document.getElementById('hotspotSsid');
+      const hotspotPass = document.getElementById('hotspotPass');
+      const wifiPeerList = document.getElementById('wifiPeerList');
+
+      // Pou Assistant
+      const pouFabDock = document.getElementById('pouFabDock');
+      const pouOrbBtn = document.getElementById('pouOrbBtn');
+      const pouSpeechBubble = document.getElementById('pouSpeechBubble');
+      const pouGuideModal = document.getElementById('pouGuideModal');
+      const closePouGuideBtn = document.getElementById('closePouGuideBtn');
+      const pouModalAvatar = document.getElementById('pouModalAvatar');
+      const pouMoodTitle = document.getElementById('pouMoodTitle');
+      const pouContextAdvice = document.getElementById('pouContextAdvice');
+      const pouAnswerBox = document.getElementById('pouAnswerBox');
+      const pouOpenOfflineShortcut = document.getElementById('pouOpenOfflineShortcut');
+      const pouReplayTutorialBtn = document.getElementById('pouReplayTutorialBtn');
+
+      // Calls & Lightbox
+      const incomingCallBanner = document.getElementById('incomingCallBanner');
+      const incomingCallerName = document.getElementById('incomingCallerName');
+      const incomingCallMode = document.getElementById('incomingCallMode');
+      const acceptCallBtn = document.getElementById('acceptCallBtn');
+      const declineCallBtn = document.getElementById('declineCallBtn');
+
+      const callOverlay = document.getElementById('callOverlay');
+      const remoteVideo = document.getElementById('remoteVideo');
+      const localVideoPip = document.getElementById('localVideoPip');
+      const callModeBadge = document.getElementById('callModeBadge');
+      const callStageCenter = document.getElementById('callStageCenter');
+      const callAvatarInitial = document.getElementById('callAvatarInitial');
+      const callPeerName = document.getElementById('callPeerName');
+      const callTimer = document.getElementById('callTimer');
+      const toggleMicBtn = document.getElementById('toggleMicBtn');
+      const toggleCamBtn = document.getElementById('toggleCamBtn');
+      const hangupCallBtn = document.getElementById('hangupCallBtn');
+
+      const lightboxOverlay = document.getElementById('lightboxOverlay');
+      const lightboxImage = document.getElementById('lightboxImage');
+      const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+      const glassToast = document.getElementById('glassToast');
+
+      // ---------- STATE ----------
+      const STORAGE_TUTORIAL = 'finomessage_tutorial_seen_v2';
+      const STORAGE_NAME = 'finomessage_username_v1';
+      const STORAGE_ROOM = 'finomessage_last_room_v1';
+      const CLIENT_ID = (sessionStorage.getItem('fm_cid') || (() => {
+        const id = Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+        sessionStorage.setItem('fm_cid', id);
+        return id;
+      })());
+
+      const hasNativeOffline = Boolean(window.AndroidOffline);
+
+      let selectedTransport = 'internet'; // 'internet' | 'bluetooth' | 'wifi'
+      let gun = null;
+      let roomMessagesRef = null;
+      let roomPresenceRef = null;
+      let peer = null;
+      let currentUser = '';
+      let currentRoom = '';
+      let myPeerId = '';
+      let knownMessages = new Map();
+      let roomPeers = new Map();
+      let presenceInterval = null;
+      let offlinePresenceInterval = null;
+      let toastTimer = null;
+      let pouTipTimer = null;
+
+      let offlineBtCount = 0;
+      let offlineWifiCount = 0;
+
+      // Call State (PeerJS Online + Local WebRTC Offline)
+      let activeCall = null;
+      let localRtcPc = null;
+      let incomingCall = null;
+      let incomingRtcOffer = null;
+      let localStream = null;
+      let callMode = 'audio';
+      let isMicMuted = false;
+      let isCamOff = false;
+      let callSeconds = 0;
+      let callTimerInterval = null;
+
+      // ---------- TUTORIAL DATA ----------
+      const tutorialSteps = [
+        {
+          title: 'Salas e Internet o Sin Red',
+          body: 'Elige Internet para salas globales con Gun.js, o selecciona Bluetooth / Zona Wi-Fi para chatear cerca sin usar datos.',
+          svg: '<svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>'
+        },
+        {
+          title: 'Fotos Comprimidas y Llamadas',
+          body: 'Pulsa la galería inferior para enviar fotos ligeras y usa los botones superiores para llamadas de voz o video.',
+          svg: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-4.5-4.5L7 20"/></svg>'
+        },
+        {
+          title: 'Don Pou te Acompaña',
+          body: 'Tu asistente elegante flota en toda la app. Puedes arrastrarlo o tocarlo cuando quieras ayuda paso a paso.',
+          svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01"/><path d="M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>'
+        }
+      ];
+      let tutorialIndex = 0;
+
+      // ---------- UTILITIES ----------
+      function showToast(msg) {
+        glassToast.textContent = msg;
+        glassToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => glassToast.classList.remove('show'), 2800);
+      }
+
+      function sanitizeRoom(raw) {
+        return raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
+      }
+
+      function formatTime(ts) {
+        return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ---------- INTERACTIVE POU ASSISTANT ----------
+      const pouFabImg = document.getElementById('pouFabImg');
+      const pouModalImg = document.getElementById('pouModalImg');
+      const pouPreloadTalk = new Image();
+      pouPreloadTalk.src = 'pou_talk.png';
+      let pouMouthInterval = null;
+      let pouMouthStopTimer = null;
+
+      function animatePouMouth(durationMs = 1700) {
+        clearInterval(pouMouthInterval);
+        clearTimeout(pouMouthStopTimer);
+        let open = true;
+        const setFrame = (isOpen) => {
+          const src = isOpen ? 'pou_talk.png' : 'pou_idle.png';
+          pouFabImg.src = src;
+          pouModalImg.src = src;
+        };
+        pouOrbBtn.classList.add('talking');
+        setFrame(true);
+        pouMouthInterval = setInterval(() => {
+          open = !open;
+          setFrame(open);
+        }, 145);
+
+        pouMouthStopTimer = setTimeout(() => {
+          clearInterval(pouMouthInterval);
+          pouMouthInterval = null;
+          pouOrbBtn.classList.remove('talking');
+          setFrame(false);
+        }, durationMs);
+      }
+
+      function pouSay(text, duration = 4200) {
+        pouSpeechBubble.textContent = text;
+        pouSpeechBubble.classList.add('visible');
+        pouOrbBtn.classList.remove('bouncing');
+        void pouOrbBtn.offsetWidth;
+        pouOrbBtn.classList.add('bouncing');
+        animatePouMouth(Math.min(2200, Math.max(1100, text.length * 36)));
+        clearTimeout(pouTipTimer);
+        pouTipTimer = setTimeout(() => {
+          pouSpeechBubble.classList.remove('visible');
+        }, duration);
+      }
+
+      function getPouContextInfo() {
+        const inChat = chatScreen.classList.contains('active');
+        if (!inChat) {
+          if (selectedTransport === 'bluetooth') {
+            return 'Estás por entrar en modo Bluetooth. Ideal para hablar muy cerca sin Wi-Fi ni datos móviles.';
+          }
+          if (selectedTransport === 'wifi') {
+            return 'Elegiste Zona Wi-Fi. Podrán crear un punto Wi-Fi directo entre teléfonos y chatear o llamar sin internet.';
+          }
+          return 'Escribe tu nombre y un código de sala (ej. sala123). Si no tienes internet, prueba Bluetooth o Zona Wi-Fi arriba.';
+        }
+        if (selectedTransport === 'bluetooth') {
+          return `Sala #${currentRoom} en Bluetooth (${offlineBtCount} conectados). Toca el ícono de señal arriba si falta enlazar un teléfono.`;
+        }
+        if (selectedTransport === 'wifi') {
+          return `Sala #${currentRoom} en Zona Wi-Fi (${offlineWifiCount} en red local). ¡Aquí incluso las llamadas funcionan sin internet!`;
+        }
+        return `Estás en la sala #${currentRoom} vía Internet. Comparte el código para chatear, mandar fotos o iniciar llamadas.`;
+      }
+
+      function openPouGuide() {
+        pouSpeechBubble.classList.remove('visible');
+        pouContextAdvice.textContent = getPouContextInfo();
+        pouAnswerBox.classList.add('hidden');
+        const showOfflineShortcut = chatScreen.classList.contains('active') && selectedTransport !== 'internet';
+        pouOpenOfflineShortcut.classList.toggle('hidden', !showOfflineShortcut);
+        pouGuideModal.classList.add('open');
+        animatePouMouth(1400);
+      }
+
+      function closePouGuide() {
+        pouGuideModal.classList.remove('open');
+      }
+
+      const pouPhrases = [
+        '¡Elegancia ante todo! ¿En qué sala nos vemos hoy?',
+        'Recuerda: en Zona Wi-Fi pueden hablar y llamarse sin internet.',
+        '¡Toca mi corbatín cuando quieras un consejo rápido!',
+        'Las fotos se comprimen solas para viajar súper rápido.'
+      ];
+      let pouTapCount = 0;
+
+      pouModalAvatar.addEventListener('click', () => {
+        pouTapCount++;
+        const phrase = pouPhrases[pouTapCount % pouPhrases.length];
+        pouMoodTitle.textContent = pouTapCount % 2 === 0 ? 'Pou animado' : 'Siempre a tu servicio';
+        pouContextAdvice.textContent = phrase;
+        animatePouMouth(1500);
+      });
+
+      document.querySelectorAll('[data-topic]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const topic = btn.dataset.topic;
+          pouAnswerBox.classList.remove('hidden');
+          animatePouMouth(1800);
+          if (topic === 'rooms') {
+            pouAnswerBox.textContent = '1. Elige Internet, Bluetooth o Zona Wi-Fi. 2. Escribe tu nombre y un código compartido como "sala123". 3. Pulsa Entrar y comparte ese mismo código con la otra persona.';
+          } else if (topic === 'offline') {
+            pouAnswerBox.textContent = 'Sin internet tienes dos caminos: en Bluetooth toca "Hacer visible" en un teléfono y "Buscar Bluetooth" en el otro para enlazar. En Zona Wi-Fi, uno pulsa "Crear Zona Wi-Fi" (o activa su Hotspot) y el otro se conecta a esa red Wi-Fi.';
+          } else if (topic === 'media') {
+            pouAnswerBox.textContent = 'Para fotos, toca el ícono de imagen a la izquierda del mensaje. Para voz o video, toca el teléfono o cámara arriba a la derecha (disponible en Internet y en Zona Wi-Fi).';
+          }
+        });
+      });
+
+      pouOpenOfflineShortcut.addEventListener('click', () => {
+        closePouGuide();
+        openOfflineModal();
+      });
+
+      pouReplayTutorialBtn.addEventListener('click', () => {
+        closePouGuide();
+        openTutorial();
+      });
+
+      closePouGuideBtn.addEventListener('click', closePouGuide);
+      pouGuideModal.addEventListener('click', (e) => {
+        if (e.target === pouGuideModal) closePouGuide();
+      });
+
+      // Draggable + Tappable Pou FAB
+      let dragStartX = 0, dragStartY = 0, fabStartRight = 16, fabStartBottom = 88, isDraggingPou = false;
+      pouOrbBtn.addEventListener('pointerdown', (e) => {
+        isDraggingPou = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        const rect = pouFabDock.getBoundingClientRect();
+        fabStartRight = window.innerWidth - rect.right;
+        fabStartBottom = window.innerHeight - rect.bottom;
+        pouOrbBtn.setPointerCapture(e.pointerId);
+      });
+
+      pouOrbBtn.addEventListener('pointermove', (e) => {
+        if (!pouOrbBtn.hasPointerCapture(e.pointerId)) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          isDraggingPou = true;
+          const nextRight = Math.max(10, Math.min(window.innerWidth - 76, fabStartRight - dx));
+          const nextBottom = Math.max(18, Math.min(window.innerHeight - 100, fabStartBottom - dy));
+          pouFabDock.style.right = `${nextRight}px`;
+          pouFabDock.style.bottom = `${nextBottom}px`;
+        }
+      });
+
+      pouOrbBtn.addEventListener('pointerup', (e) => {
+        if (pouOrbBtn.hasPointerCapture(e.pointerId)) {
+          pouOrbBtn.releasePointerCapture(e.pointerId);
+        }
+        if (!isDraggingPou) {
+          openPouGuide();
+        }
+      });
+
+      // ---------- TUTORIAL LOGIC ----------
+      function renderTutorialStep() {
+        const step = tutorialSteps[tutorialIndex];
+        tutorialCounter.textContent = `Paso ${tutorialIndex + 1} de ${tutorialSteps.length}`;
+        tutorialIcon.innerHTML = step.svg;
+        tutorialTitle.textContent = step.title;
+        tutorialBody.textContent = step.body;
+        tutorialDots.forEach((dot, idx) => dot.classList.toggle('active', idx === tutorialIndex));
+        tutorialNextBtn.textContent = tutorialIndex === tutorialSteps.length - 1 ? 'Comenzar' : 'Siguiente';
+      }
+
+      function openTutorial() {
+        tutorialIndex = 0;
+        renderTutorialStep();
+        tutorialModal.classList.add('open');
+      }
+
+      function closeTutorial() {
+        localStorage.setItem(STORAGE_TUTORIAL, '1');
+        tutorialModal.classList.remove('open');
+        pouSay('¡Listo! Elige tu conexión y entra a una sala.');
+      }
+
+      tutorialNextBtn.addEventListener('click', () => {
+        if (tutorialIndex < tutorialSteps.length - 1) {
+          tutorialIndex++;
+          renderTutorialStep();
+        } else {
+          closeTutorial();
+        }
+      });
+      tutorialSkipBtn.addEventListener('click', closeTutorial);
+      openTutorialBtn.addEventListener('click', openTutorial);
+
+      // ---------- TRANSPORT MODE SELECTION ----------
+      const modeDescriptions = {
+        internet: {
+          label: 'Modo Internet',
+          hint: 'Chat global en tiempo real y llamadas PeerJS.'
+        },
+        bluetooth: {
+          label: 'Sin Internet · Bluetooth',
+          hint: 'Mensajes e imágenes directas entre teléfonos cercanos por Bluetooth.'
+        },
+        wifi: {
+          label: 'Sin Internet · Zona Wi-Fi',
+          hint: 'Crea o únete a una Zona Wi-Fi para chatear y llamar sin datos.'
+        }
+      };
+
+      segmentBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedTransport = btn.dataset.mode;
+          segmentBtns.forEach(b => b.classList.toggle('active', b === btn));
+          entryModeLabel.textContent = modeDescriptions[selectedTransport].label;
+          transportHint.textContent = modeDescriptions[selectedTransport].hint;
+          if (selectedTransport === 'bluetooth') {
+            pouSay('Bluetooth activado: entra a la sala y enlaza el otro teléfono.', 3800);
+          } else if (selectedTransport === 'wifi') {
+            pouSay('Zona Wi-Fi elegida: ideal para chatear y llamar sin internet.', 3800);
+          }
+        });
+      });
+
+      // ---------- ENTRY FORM ----------
+      usernameInput.value = localStorage.getItem(STORAGE_NAME) || '';
+      roomInput.value = localStorage.getItem(STORAGE_ROOM) || '';
+
+      randomRoomBtn.addEventListener('click', () => {
+        const words = ['obsidiana', 'plata', 'cristal', 'nocturno', 'marfil', 'lunar'];
+        roomInput.value = `${words[Math.floor(Math.random() * words.length)]}${Math.floor(100 + Math.random() * 900)}`;
+        roomInput.focus();
+      });
+
+      joinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = usernameInput.value.trim();
+        const room = sanitizeRoom(roomInput.value);
+        if (!name) {
+          showToast('Escribe tu nombre para entrar');
+          usernameInput.focus();
+          return;
+        }
+        if (!room) {
+          showToast('Código de sala inválido');
+          roomInput.focus();
+          return;
+        }
+        localStorage.setItem(STORAGE_NAME, name);
+        localStorage.setItem(STORAGE_ROOM, room);
+        enterRoom(name, room);
+      });
+
+      // ---------- ROOM LIFECYCLE ----------
+      function initGun() {
+        if (gun) return;
+        const peers = [
+          'https://gun-manhattan.herokuapp.com/gun',
+          'https://peer.wallie.io/gun',
+          'https://relay.peer.ooo/gun'
+        ];
+        if (typeof Gun === 'function') {
+          gun = Gun({ peers, localStorage: true });
+        } else {
+          showToast('Sin acceso al CDN de Gun.js; usa Bluetooth o Zona Wi-Fi');
+        }
+      }
+
+      function enterRoom(name, room) {
+        currentUser = name;
+        currentRoom = room;
+        knownMessages.clear();
+        roomPeers.clear();
+        offlineBtCount = 0;
+        offlineWifiCount = 0;
+
+        Array.from(messagesScroll.querySelectorAll('.msg-row')).forEach(el => el.remove());
+        emptyChatState.classList.remove('hidden');
+
+        activeRoomTitle.textContent = `#${room}`;
+        emptyRoomLabel.textContent = room;
+        activeTransportChip.textContent =
+          selectedTransport === 'bluetooth' ? 'Bluetooth' :
+          selectedTransport === 'wifi' ? 'Zona Wi-Fi' : 'Red';
+
+        offlineHubBtn.classList.toggle('hidden', selectedTransport === 'internet');
+        entryScreen.classList.remove('active');
+        chatScreen.classList.add('active');
+
+        if (selectedTransport === 'internet') {
+          emptyRoomDesc.innerHTML = `Comparte el código <strong>${escapeHtml(room)}</strong> para conversar, enviar fotos o iniciar una llamada.`;
+          initGun();
+          setupPeerJS(room, name);
+          subscribeToGunRoom(room);
+          pouSay(`¡Bienvenido a #${room}! Tócame si necesitas ayuda.`, 3500);
+        } else if (selectedTransport === 'bluetooth') {
+          emptyRoomDesc.innerHTML = `Modo <strong>Bluetooth</strong> activo para <strong>#${escapeHtml(room)}</strong>. Enlaza el dispositivo cercano desde el botón de conexión.`;
+          startNativeBluetooth();
+          openOfflineModal();
+          pouSay('Toca "Hacer visible" o "Buscar Bluetooth" para enlazar.', 4500);
+        } else {
+          emptyRoomDesc.innerHTML = `Modo <strong>Zona Wi-Fi</strong> activo para <strong>#${escapeHtml(room)}</strong>. Crea una Zona Wi-Fi o conéctense al mismo punto sin internet.`;
+          startNativeWifi();
+          openOfflineModal();
+          pouSay('Crea una Zona Wi-Fi o únete a la misma red para empezar.', 4500);
+        }
+        updatePeerStatusUI();
+      }
+
+      function leaveRoom() {
+        endActiveCall(false);
+        dismissIncomingCall();
+        closeOfflineModal();
+
+        if (roomPresenceRef) {
+          roomPresenceRef.get(CLIENT_ID).put({
+            clientId: CLIENT_ID,
+            name: currentUser,
+            peerId: myPeerId,
+            online: false,
+            ts: Date.now()
+          });
+        }
+        clearInterval(presenceInterval);
+        clearInterval(offlinePresenceInterval);
+        presenceInterval = null;
+        offlinePresenceInterval = null;
+
+        if (roomMessagesRef) roomMessagesRef.off();
+        if (roomPresenceRef) roomPresenceRef.off();
+        roomMessagesRef = null;
+        roomPresenceRef = null;
+
+        if (peer) {
+          try { peer.destroy(); } catch (_) {}
+          peer = null;
+        }
+        if (hasNativeOffline) {
+          try { window.AndroidOffline.stopAll(); } catch (_) {}
+        }
+
+        chatScreen.classList.remove('active');
+        entryScreen.classList.add('active');
+      }
+
+      leaveRoomBtn.addEventListener('click', leaveRoom);
+
+      // ---------- GUN.JS ONLINE SYNC ----------
+      function subscribeToGunRoom(room) {
+        if (!gun) return;
+        const roomNode = gun.get('finomessage_rooms_v1').get(room);
+        roomMessagesRef = roomNode.get('messages');
+        roomPresenceRef = roomNode.get('presence');
+
+        roomMessagesRef.map().on((data, id) => {
+          if (!data || typeof data !== 'object' || !data.ts) return;
+          if (!data.text && !data.image) return;
+          if (knownMessages.has(id)) return;
+          knownMessages.set(id, { id, ...data });
+          renderMessages();
+        });
+
+        roomPresenceRef.map().on((data, id) => {
+          if (!data || typeof data !== 'object' || id === CLIENT_ID) return;
+          if (data.online && data.peerId && (Date.now() - (data.ts || 0) < 35000)) {
+            roomPeers.set(id, data);
+          } else {
+            roomPeers.delete(id);
+          }
+          updatePeerStatusUI();
+        });
+
+        const publishPresence = () => {
+          if (!roomPresenceRef) return;
+          const now = Date.now();
+          for (const [k, v] of roomPeers.entries()) {
+            if (now - (v.ts || 0) > 35000) roomPeers.delete(k);
+          }
+          updatePeerStatusUI();
+          roomPresenceRef.get(CLIENT_ID).put({
+            clientId: CLIENT_ID,
+            name: currentUser,
+            peerId: myPeerId,
+            online: true,
+            ts: now
+          });
+        };
+        publishPresence();
+        clearInterval(presenceInterval);
+        presenceInterval = setInterval(publishPresence, 7000);
+      }
+
+      // ---------- NATIVE OFFLINE BRIDGE (BLUETOOTH & ZONA WI-FI) ----------
+      function startNativeBluetooth() {
+        if (!hasNativeOffline) {
+          offlineStatusText.textContent = 'Bluetooth nativo disponible en la app Android.';
+          return;
+        }
+        window.AndroidOffline.startBluetooth(currentRoom, currentUser);
+        startOfflinePresenceLoop();
+      }
+
+      function startNativeWifi() {
+        if (!hasNativeOffline) {
+          offlineStatusText.textContent = 'Zona Wi-Fi disponible en la app Android.';
+          return;
+        }
+        window.AndroidOffline.startWifiLan(currentRoom, currentUser);
+        startOfflinePresenceLoop();
+      }
+
+      function startOfflinePresenceLoop() {
+        clearInterval(offlinePresenceInterval);
+        const ping = () => {
+          if (!hasNativeOffline) return;
+          window.AndroidOffline.sendFrame(JSON.stringify({
+            kind: 'presence',
+            room: currentRoom,
+            clientId: CLIENT_ID,
+            name: currentUser,
+            ts: Date.now()
+          }));
+        };
+        ping();
+        offlinePresenceInterval = setInterval(ping, 4500);
+      }
+
+      function openOfflineModal() {
+        if (selectedTransport === 'internet') return;
+        offlineModalTitle.textContent = selectedTransport === 'bluetooth' ? 'Enlace Bluetooth' : 'Zona Wi-Fi sin Internet';
+        btSection.classList.toggle('hidden', selectedTransport !== 'bluetooth');
+        wifiSection.classList.toggle('hidden', selectedTransport !== 'wifi');
+        offlineModal.classList.add('open');
+      }
+
+      function closeOfflineModal() {
+        offlineModal.classList.remove('open');
+      }
+
+      offlineHubBtn.addEventListener('click', openOfflineModal);
+      openOfflineFromHeader.addEventListener('click', () => {
+        if (selectedTransport !== 'internet') openOfflineModal();
+      });
+      closeOfflineModalBtn.addEventListener('click', closeOfflineModal);
+      offlineModal.addEventListener('click', (e) => {
+        if (e.target === offlineModal) closeOfflineModal();
+      });
+
+      btScanBtn.addEventListener('click', () => {
+        if (!hasNativeOffline) return showToast('Solo disponible en Android');
+        window.AndroidOffline.scanBluetooth();
+      });
+
+      btDiscoverableBtn.addEventListener('click', () => {
+        if (!hasNativeOffline) return showToast('Solo disponible en Android');
+        window.AndroidOffline.makeDiscoverable();
+      });
+
+      wifiHotspotBtn.addEventListener('click', () => {
+        if (!hasNativeOffline) return showToast('Solo disponible en Android');
+        window.AndroidOffline.startHotspot();
+      });
+
+      wifiDirectBtn.addEventListener('click', () => {
+        if (!hasNativeOffline) return showToast('Solo disponible en Android');
+        window.AndroidOffline.discoverWifiDirect();
+      });
+
+      window.onOfflineBridgeEvent = (rawJson) => {
+        let ev;
+        try {
+          ev = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+        } catch (_) { return; }
+
+        if (ev.type === 'permissions') {
+          if (ev.granted) {
+            if (ev.scope === 'bluetooth') startNativeBluetooth();
+            if (ev.scope === 'wifi') startNativeWifi();
+          } else {
+            offlineStatusText.textContent = 'Permiso de dispositivos cercanos denegado.';
+          }
+          return;
+        }
+
+        if (ev.type === 'bt_status' || ev.type === 'wifi_status') {
+          offlineStatusText.textContent = ev.status || '';
+          if (ev.error) showToast(ev.status);
+          return;
+        }
+
+        if (ev.type === 'hotspot_started') {
+          hotspotCredCard.classList.remove('hidden');
+          hotspotSsid.textContent = ev.ssid || 'FinoMessage-WiFi';
+          hotspotPass.textContent = ev.password || '(Sin clave)';
+          offlineStatusText.textContent = 'Zona Wi-Fi creada. El otro teléfono ya puede conectarse.';
+          pouSay(`¡Zona Wi-Fi lista! Red: ${ev.ssid}`, 5000);
+          return;
+        }
+
+        if (ev.type === 'hotspot_stopped') {
+          hotspotCredCard.classList.add('hidden');
+          return;
+        }
+
+        if (ev.type === 'peer_counts') {
+          offlineBtCount = ev.bt || 0;
+          offlineWifiCount = ev.wifi || 0;
+          updatePeerStatusUI();
+          return;
+        }
+
+        if (ev.type === 'bt_devices') {
+          const list = ev.devices || [];
+          if (list.length === 0) {
+            btDeviceList.innerHTML = '<div class="offline-status-box">No se encontraron dispositivos aún. Activa "Hacer visible" en el otro teléfono.</div>';
+            return;
+          }
+          btDeviceList.innerHTML = '';
+          list.forEach(dev => {
+            const row = document.createElement('div');
+            row.className = 'device-row';
+            row.innerHTML = `
+              <div class="device-row-info">
+                <div class="device-row-name">${escapeHtml(dev.name || 'Dispositivo')}</div>
+                <div class="device-row-sub">${escapeHtml(dev.address)} ${dev.bonded ? '· Emparejado' : ''}</div>
+              </div>
+              <button type="button" class="device-connect-tag glass-interactive">${dev.connected ? 'Conectado' : 'Enlazar'}</button>
+            `;
+            row.querySelector('button').addEventListener('click', () => {
+              if (!dev.connected) window.AndroidOffline.connectBluetooth(dev.address);
+            });
+            btDeviceList.appendChild(row);
+          });
+          return;
+        }
+
+        if (ev.type === 'p2p_peers') {
+          const list = ev.devices || [];
+          if (list.length === 0) {
+            wifiPeerList.innerHTML = '<div class="offline-status-box">Buscando teléfonos por Wi-Fi Direct…</div>';
+            return;
+          }
+          wifiPeerList.innerHTML = '';
+          list.forEach(dev => {
+            const row = document.createElement('div');
+            row.className = 'device-row';
+            row.innerHTML = `
+              <div class="device-row-info">
+                <div class="device-row-name">${escapeHtml(dev.name || 'Teléfono cercano')}</div>
+                <div class="device-row-sub">${escapeHtml(dev.address)}</div>
+              </div>
+              <button type="button" class="device-connect-tag glass-interactive">Conectar</button>
+            `;
+            row.querySelector('button').addEventListener('click', () => {
+              window.AndroidOffline.connectWifiDirect(dev.address);
+            });
+            wifiPeerList.appendChild(row);
+          });
+          return;
+        }
+
+        if (ev.type === 'mesh_frame' && ev.payload) {
+          handleIncomingMeshFrame(ev.payload);
+        }
+      };
+
+      function handleIncomingMeshFrame(rawPayload) {
+        let frame;
+        try { frame = JSON.parse(rawPayload); } catch (_) { return; }
+        if (!frame || frame.room !== currentRoom || frame.clientId === CLIENT_ID) return;
+
+        if (frame.kind === 'presence') {
+          roomPeers.set(frame.clientId, {
+            clientId: frame.clientId,
+            name: frame.name,
+            ts: Date.now()
+          });
+          updatePeerStatusUI();
+          return;
+        }
+
+        if (frame.kind === 'chat') {
+          if (knownMessages.has(frame.id)) return;
+          knownMessages.set(frame.id, {
+            id: frame.id,
+            senderId: frame.clientId,
+            senderName: frame.senderName,
+            text: frame.text || '',
+            image: frame.image || '',
+            ts: frame.ts || Date.now()
+          });
+          renderMessages();
+          return;
+        }
+
+        if (frame.kind === 'rtc_offer') {
+          if (activeCall || localRtcPc) return;
+          incomingRtcOffer = frame;
+          incomingCallerName.textContent = frame.callerName || 'Participante cercano';
+          incomingCallMode.textContent = frame.mode === 'video' ? 'Videollamada sin internet' : 'Voz sin internet';
+          incomingCallBanner.classList.add('open');
+          return;
+        }
+
+        if (frame.kind === 'rtc_answer' && localRtcPc) {
+          localRtcPc.setRemoteDescription(new RTCSessionDescription(frame.sdp)).catch(() => {});
+          return;
+        }
+
+        if (frame.kind === 'rtc_ice' && localRtcPc && frame.candidate) {
+          localRtcPc.addIceCandidate(new RTCIceCandidate(frame.candidate)).catch(() => {});
+          return;
+        }
+
+        if (frame.kind === 'rtc_hangup') {
+          endActiveCall(true);
+        }
+      }
+
+      function updatePeerStatusUI() {
+        if (selectedTransport === 'internet') {
+          const activePeers = Array.from(roomPeers.values());
+          if (activePeers.length > 0) {
+            peerStatusDot.classList.add('online');
+            const names = activePeers.map(p => p.name).filter(Boolean).slice(0, 2).join(', ');
+            peerStatusText.textContent = activePeers.length === 1 ? `${names} en línea` : `${activePeers.length} en línea`;
+          } else {
+            peerStatusDot.classList.remove('online');
+            peerStatusText.textContent = myPeerId ? 'Esperando participantes…' : 'Conectando…';
+          }
+        } else {
+          const totalLinks = selectedTransport === 'bluetooth' ? offlineBtCount : offlineWifiCount;
+          if (totalLinks > 0) {
+            peerStatusDot.classList.add('online');
+            peerStatusText.textContent = `${totalLinks} enlace(s) sin internet`;
+          } else {
+            peerStatusDot.classList.remove('online');
+            peerStatusText.textContent = selectedTransport === 'bluetooth' ? 'Toca aquí para enlazar BT' : 'Toca aquí para Zona Wi-Fi';
+          }
+        }
+      }
+
+      // ---------- RENDERING MESSAGES ----------
+      function renderMessages() {
+        const sorted = Array.from(knownMessages.values()).sort((a, b) => a.ts - b.ts);
+        if (sorted.length === 0) {
+          emptyChatState.classList.remove('hidden');
+          return;
+        }
+        emptyChatState.classList.add('hidden');
+
+        const existingIds = new Set(
+          Array.from(messagesScroll.querySelectorAll('.msg-row')).map(el => el.dataset.msgId)
+        );
+
+        let appended = false;
+        for (const msg of sorted) {
+          if (existingIds.has(msg.id)) continue;
+
+          const isMine = msg.senderId === CLIENT_ID;
+          const row = document.createElement('div');
+          row.className = `msg-row ${isMine ? 'mine' : 'theirs'}`;
+          row.dataset.msgId = msg.id;
+
+          if (!isMine && msg.senderName) {
+            const senderEl = document.createElement('div');
+            senderEl.className = 'msg-sender';
+            senderEl.textContent = msg.senderName;
+            row.appendChild(senderEl);
+          }
+
+          const bubble = document.createElement('div');
+          bubble.className = `msg-bubble${msg.image ? ' has-image' : ''}`;
+
+          if (msg.image) {
+            const img = document.createElement('img');
+            img.className = 'msg-image';
+            img.src = msg.image;
+            img.alt = `Imagen enviada por ${msg.senderName || 'usuario'}`;
+            img.loading = 'lazy';
+            img.addEventListener('click', () => openLightbox(msg.image));
+            bubble.appendChild(img);
+          }
+
+          if (msg.text) {
+            const textEl = document.createElement('div');
+            textEl.className = 'msg-text';
+            if (msg.image) textEl.style.padding = '8px 8px 4px';
+            textEl.innerHTML = escapeHtml(msg.text);
+            bubble.appendChild(textEl);
+          }
+
+          row.appendChild(bubble);
+
+          const timeEl = document.createElement('div');
+          timeEl.className = 'msg-time';
+          timeEl.textContent = formatTime(msg.ts);
+          row.appendChild(timeEl);
+
+          messagesScroll.appendChild(row);
+          appended = true;
+        }
+
+        if (appended) {
+          messagesScroll.scrollTop = messagesScroll.scrollHeight;
+        }
+      }
+
+      // ---------- SENDING TEXT & IMAGES ----------
+      function sendChatPayload({ text = '', image = '' }) {
+        const msgId = `${Date.now()}_${CLIENT_ID}_${Math.random().toString(36).slice(2, 6)}`;
+        const ts = Date.now();
+        const localObj = {
+          id: msgId,
+          senderId: CLIENT_ID,
+          senderName: currentUser,
+          text,
+          image,
+          ts
+        };
+        knownMessages.set(msgId, localObj);
+        renderMessages();
+
+        if (selectedTransport === 'internet') {
+          if (gun && roomMessagesRef) {
+            roomMessagesRef.get(msgId).put({
+              senderId: CLIENT_ID,
+              senderName: currentUser,
+              text,
+              image,
+              ts
+            });
+          }
+        } else if (hasNativeOffline) {
+          window.AndroidOffline.sendFrame(JSON.stringify({
+            kind: 'chat',
+            room: currentRoom,
+            id: msgId,
+            clientId: CLIENT_ID,
+            senderName: currentUser,
+            text,
+            image,
+            ts
+          }));
+        }
+      }
+
+      composerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = messageInput.value.trim();
+        if (!text) return;
+        sendChatPayload({ text });
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+      });
+
+      messageInput.addEventListener('input', () => {
+        messageInput.style.height = 'auto';
+        messageInput.style.height = `${Math.min(messageInput.scrollHeight, 112)}px`;
+      });
+
+      messageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          composerForm.requestSubmit();
+        }
+      });
+
+      pickImageBtn.addEventListener('click', () => {
+        imageFileInput.value = '';
+        imageFileInput.click();
+      });
+
+      imageFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          showToast('Comprimiendo imagen…');
+          const maxDim = selectedTransport === 'bluetooth' ? 640 : 960;
+          const compressed = await compressImageFile(file, maxDim, 0.68);
+          sendChatPayload({ image: compressed });
+          showToast('Imagen enviada');
+        } catch (err) {
+          showToast('No se pudo procesar la imagen');
+        }
+      });
+
+      function compressImageFile(file, maxDim, quality) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxDim || height > maxDim) {
+                if (width >= height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+              let q = quality;
+              let out = canvas.toDataURL('image/jpeg', q);
+              const limit = selectedTransport === 'bluetooth' ? 95000 : 250000;
+              while (out.length > limit && q > 0.25) {
+                q -= 0.1;
+                out = canvas.toDataURL('image/jpeg', q);
+              }
+              resolve(out);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // ---------- LIGHTBOX ----------
+      function openLightbox(src) { lightboxImage.src = src; lightboxOverlay.classList.add('open'); }
+      function closeLightbox() { lightboxOverlay.classList.remove('open'); }
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+      lightboxOverlay.addEventListener('click', (e) => { if (e.target === lightboxOverlay) closeLightbox(); });
+
+      // ---------- CALLS: PEERJS (ONLINE) & LOCAL WEBRTC (ZONA WI-FI) ----------
+      function setupPeerJS(room, name) {
+        if (typeof Peer !== 'function') return;
+        const safeRoom = room.replace(/[^a-z0-9]/g, '').slice(0, 12) || 'sala';
+        myPeerId = `fm-${safeRoom}-${CLIENT_ID}`;
+
+        peer = new Peer(myPeerId, {
+          debug: 1,
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+          }
+        });
+
+        peer.on('open', () => {
+          updatePeerStatusUI();
+          if (roomPresenceRef) {
+            roomPresenceRef.get(CLIENT_ID).put({
+              clientId: CLIENT_ID,
+              name,
+              peerId: myPeerId,
+              online: true,
+              ts: Date.now()
+            });
+          }
+        });
+
+        peer.on('call', (call) => {
+          if (activeCall || localRtcPc) {
+            call.close();
+            return;
+          }
+          incomingCall = call;
+          const meta = call.metadata || {};
+          incomingCallerName.textContent = meta.callerName || 'Participante';
+          incomingCallMode.textContent = meta.mode === 'video' ? 'Videollamada entrante' : 'Llamada de voz entrante';
+          incomingCallBanner.classList.add('open');
+        });
+
+        peer.on('error', (err) => {
+          if (err.type === 'peer-unavailable') {
+            showToast('El usuario ya no está disponible');
+            endActiveCall(false);
+          }
+        });
+      }
+
+      async function getUserMediaStream(mode) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('MediaDevices unavailable');
+        }
+        const constraints = mode === 'video'
+          ? { audio: true, video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 } } }
+          : { audio: true, video: false };
+        return navigator.mediaDevices.getUserMedia(constraints);
+      }
+
+      async function startOutgoingCall(mode) {
+        if (selectedTransport === 'bluetooth') {
+          pouSay('Para llamadas sin internet cambia a Zona Wi-Fi; en Bluetooth van mensajes y fotos.');
+          showToast('Usa Zona Wi-Fi para llamadas sin internet');
+          return;
+        }
+
+        if (selectedTransport === 'wifi') {
+          if (offlineWifiCount === 0) {
+            showToast('Conecta primero otro teléfono por Zona Wi-Fi');
+            openOfflineModal();
+            return;
+          }
+          await startLocalWebRtcCall(mode);
+          return;
+        }
+
+        // Online PeerJS call
+        if (!peer || !peer.open) {
+          showToast('Conectando servicio de llamadas…');
+          return;
+        }
+        const peers = Array.from(roomPeers.values()).filter(p => p.peerId && p.peerId !== myPeerId);
+        if (peers.length === 0) {
+          showToast('No hay otro usuario conectado en esta sala aún');
+          return;
+        }
+        const target = peers.sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+        try {
+          localStream = await getUserMediaStream(mode);
+        } catch (_) {
+          showToast('Permiso de micrófono/cámara denegado');
+          return;
+        }
+        const call = peer.call(target.peerId, localStream, {
+          metadata: { callerName: currentUser, mode }
+        });
+        if (!call) {
+          stopLocalStream();
+          return;
+        }
+        openCallStage(call, target.name || 'Participante', mode);
+      }
+
+      async function startLocalWebRtcCall(mode) {
+        try {
+          localStream = await getUserMediaStream(mode);
+        } catch (_) {
+          showToast('Permiso de audio/video requerido');
+          return;
+        }
+        const pc = new RTCPeerConnection({ iceServers: [] });
+        localRtcPc = pc;
+        localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+
+        pc.onicecandidate = (e) => {
+          if (e.candidate && hasNativeOffline) {
+            window.AndroidOffline.sendFrame(JSON.stringify({
+              kind: 'rtc_ice',
+              room: currentRoom,
+              clientId: CLIENT_ID,
+              candidate: e.candidate
+            }));
+          }
+        };
+
+        pc.ontrack = (e) => {
+          const stream = e.streams && e.streams[0];
+          if (stream) attachRemoteStream(stream, mode);
+        };
+
+        openCallStageUI('Zona Wi-Fi', mode);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        window.AndroidOffline.sendFrame(JSON.stringify({
+          kind: 'rtc_offer',
+          room: currentRoom,
+          clientId: CLIENT_ID,
+          callerName: currentUser,
+          mode,
+          sdp: offer
+        }));
+      }
+
+      voiceCallBtn.addEventListener('click', () => startOutgoingCall('audio'));
+      videoCallBtn.addEventListener('click', () => startOutgoingCall('video'));
+
+      acceptCallBtn.addEventListener('click', async () => {
+        if (incomingRtcOffer) {
+          const offerMsg = incomingRtcOffer;
+          incomingRtcOffer = null;
+          dismissIncomingCall();
+          const mode = offerMsg.mode === 'video' ? 'video' : 'audio';
+          try {
+            localStream = await getUserMediaStream(mode);
+            const pc = new RTCPeerConnection({ iceServers: [] });
+            localRtcPc = pc;
+            localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+            pc.onicecandidate = (e) => {
+              if (e.candidate && hasNativeOffline) {
+                window.AndroidOffline.sendFrame(JSON.stringify({
+                  kind: 'rtc_ice',
+                  room: currentRoom,
+                  clientId: CLIENT_ID,
+                  candidate: e.candidate
+                }));
+              }
+            };
+            pc.ontrack = (e) => {
+              const stream = e.streams && e.streams[0];
+              if (stream) attachRemoteStream(stream, mode);
+            };
+            openCallStageUI(offerMsg.callerName || 'Participante', mode);
+            await pc.setRemoteDescription(new RTCSessionDescription(offerMsg.sdp));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            window.AndroidOffline.sendFrame(JSON.stringify({
+              kind: 'rtc_answer',
+              room: currentRoom,
+              clientId: CLIENT_ID,
+              sdp: answer
+            }));
+          } catch (_) {
+            showToast('Se requieren permisos de audio/video');
+            endActiveCall(false);
+          }
+          return;
+        }
+
+        if (!incomingCall) return;
+        const call = incomingCall;
+        incomingCall = null;
+        const meta = call.metadata || {};
+        const mode = meta.mode === 'video' ? 'video' : 'audio';
+        dismissIncomingCall();
+
+        try {
+          localStream = await getUserMediaStream(mode);
+          call.answer(localStream);
+          openCallStage(call, meta.callerName || 'Participante', mode);
+        } catch (_) {
+          call.close();
+          showToast('Se requieren permisos de audio/video para responder');
+        }
+      });
+
+      declineCallBtn.addEventListener('click', () => {
+        if (incomingCall) {
+          try { incomingCall.close(); } catch (_) {}
+          incomingCall = null;
+        }
+        if (incomingRtcOffer && hasNativeOffline) {
+          window.AndroidOffline.sendFrame(JSON.stringify({ kind: 'rtc_hangup', room: currentRoom, clientId: CLIENT_ID }));
+          incomingRtcOffer = null;
+        }
+        dismissIncomingCall();
+      });
+
+      function dismissIncomingCall() { incomingCallBanner.classList.remove('open'); }
+
+      function openCallStageUI(peerName, mode) {
+        callMode = mode;
+        isMicMuted = false;
+        isCamOff = false;
+        toggleMicBtn.classList.remove('active-toggle');
+        toggleCamBtn.classList.toggle('hidden', mode !== 'video');
+        toggleCamBtn.classList.remove('active-toggle');
+
+        callModeBadge.textContent = mode === 'video' ? 'Videollamada' : 'Llamada de voz';
+        callPeerName.textContent = peerName;
+        callAvatarInitial.textContent = (peerName.trim()[0] || 'F').toUpperCase();
+        callTimer.textContent = 'Conectando…';
+        callStageCenter.style.opacity = '1';
+        remoteVideo.classList.remove('visible');
+
+        if (mode === 'video' && localStream) {
+          localVideoPip.srcObject = localStream;
+          localVideoPip.classList.add('visible');
+        } else {
+          localVideoPip.srcObject = null;
+          localVideoPip.classList.remove('visible');
+        }
+        callOverlay.classList.add('open');
+      }
+
+      function attachRemoteStream(remoteStream, mode) {
+        remoteVideo.srcObject = remoteStream;
+        const hasVideo = remoteStream.getVideoTracks().length > 0 && mode === 'video';
+        if (hasVideo) {
+          remoteVideo.classList.add('visible');
+          callStageCenter.style.opacity = '0';
+        } else {
+          remoteVideo.classList.remove('visible');
+          callStageCenter.style.opacity = '1';
+        }
+        startCallClock();
+      }
+
+      function openCallStage(call, peerName, mode) {
+        activeCall = call;
+        openCallStageUI(peerName, mode);
+        call.on('stream', (remoteStream) => attachRemoteStream(remoteStream, mode));
+        call.on('close', () => endActiveCall(true));
+        call.on('error', () => endActiveCall(true));
+      }
+
+      function startCallClock() {
+        if (callTimerInterval) return;
+        callSeconds = 0;
+        const renderClock = () => {
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const s = String(callSeconds % 60).padStart(2, '0');
+          callTimer.textContent = `${m}:${s}`;
+        };
+        renderClock();
+        callTimerInterval = setInterval(() => { callSeconds++; renderClock(); }, 1000);
+      }
+
+      function stopLocalStream() {
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+      }
+
+      function endActiveCall(notifyUser) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+        if (activeCall) {
+          try { activeCall.close(); } catch (_) {}
+          activeCall = null;
+        }
+        if (localRtcPc) {
+          try { localRtcPc.close(); } catch (_) {}
+          localRtcPc = null;
+          if (hasNativeOffline && notifyUser) {
+            window.AndroidOffline.sendFrame(JSON.stringify({ kind: 'rtc_hangup', room: currentRoom, clientId: CLIENT_ID }));
+          }
+        }
+        stopLocalStream();
+        remoteVideo.srcObject = null;
+        localVideoPip.srcObject = null;
+        remoteVideo.classList.remove('visible');
+        localVideoPip.classList.remove('visible');
+        callOverlay.classList.remove('open');
+        if (notifyUser) showToast('Llamada finalizada');
+      }
+
+      toggleMicBtn.addEventListener('click', () => {
+        if (!localStream) return;
+        isMicMuted = !isMicMuted;
+        localStream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; });
+        toggleMicBtn.classList.toggle('active-toggle', isMicMuted);
+        showToast(isMicMuted ? 'Micrófono silenciado' : 'Micrófono activo');
+      });
+
+      toggleCamBtn.addEventListener('click', () => {
+        if (!localStream) return;
+        isCamOff = !isCamOff;
+        localStream.getVideoTracks().forEach(t => { t.enabled = !isCamOff; });
+        toggleCamBtn.classList.toggle('active-toggle', isCamOff);
+        localVideoPip.style.opacity = isCamOff ? '0.25' : '1';
+      });
+
+      hangupCallBtn.addEventListener('click', () => endActiveCall(true));
+
+      window.handleAndroidBack = () => {
+        if (lightboxOverlay.classList.contains('open')) { closeLightbox(); return true; }
+        if (pouGuideModal.classList.contains('open')) { closePouGuide(); return true; }
+        if (offlineModal.classList.contains('open')) { closeOfflineModal(); return true; }
+        if (tutorialModal.classList.contains('open')) { closeTutorial(); return true; }
+        if (callOverlay.classList.contains('open')) { endActiveCall(true); return true; }
+        if (chatScreen.classList.contains('active')) { leaveRoom(); return true; }
+        return false;
+      };
+
+      // ---------- FIRST LAUNCH ----------
+      if (!localStorage.getItem(STORAGE_TUTORIAL)) {
+        setTimeout(openTutorial, 260);
+      } else {
+        setTimeout(() => pouSay('¡Hola! Tócame si quieres ayuda para chatear con o sin internet.'), 600);
+      }
+    })();
+  </script>
+</body>
+</html>

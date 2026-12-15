@@ -1,0 +1,6 @@
+{
+  "name": "FinoMessage",
+  "description": "Minimalist monochrome Liquid Glass messaging & WebRTC calling app powered by Gun.js and PeerJS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
