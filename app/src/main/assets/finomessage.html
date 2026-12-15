@@ -8,11 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
   <style>
     :root {
@@ -93,9 +89,8 @@
     body.perf-noanim *,
     body.perf-noanim *::before,
     body.perf-noanim *::after {
-      animation-duration: 0.001ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.001ms !important;
+      animation: none !important;
+      transition: none !important;
     }
 
     body.perf-noshadow *,
@@ -104,6 +99,47 @@
       box-shadow: none !important;
       text-shadow: none !important;
     }
+
+    body.perf-solid .ambient-stage { display: none !important; }
+    body.perf-solid .liquid-glass,
+    body.perf-solid .glass-sheet-card,
+    body.perf-solid .tutorial-card,
+    body.perf-solid .icon-circle-btn,
+    body.perf-solid .section-card,
+    body.perf-solid .sticker-tray,
+    body.perf-solid .pou-speech-bubble,
+    body.perf-solid .incoming-banner,
+    body.perf-solid .msg-row.theirs .msg-bubble,
+    body.perf-solid .msg-row.mine .msg-bubble {
+      background: var(--bg-charcoal) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.perf-solid .msg-row.mine .msg-bubble {
+      background: var(--bg-graphite) !important;
+    }
+    body.perf-solid .overlay-backdrop {
+      background: rgba(5, 5, 5, 0.90) !important;
+    }
+    body[data-theme="light"].perf-solid .overlay-backdrop {
+      background: rgba(235, 238, 245, 0.92) !important;
+    }
+
+    body.perf-nofx *,
+    body.perf-nofx *::before,
+    body.perf-nofx *::after {
+      filter: none !important;
+    }
+    body.perf-nofx .frame-neon,
+    body.perf-nofx .frame-neon > *,
+    body.perf-nofx .anim-banner-aurora,
+    body.perf-nofx .anim-banner-silver,
+    body.perf-nofx .anim-avatar-pulse {
+      animation: none !important;
+    }
+
+    body.perf-compactstickers .msg-sticker-img { width: 96px !important; height: 96px !important; }
+    body.perf-compactstickers img { image-rendering: optimizeSpeed; }
 
     body.perf-compact .msg-sender-avatar { display: none !important; }
     body.perf-compact .messages-scroll { gap: 6px !important; }
@@ -254,11 +290,9 @@
       border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
       color: var(--text-primary);
-      background: var(--glass-bg);
-      backdrop-filter: var(--blur-glass);
-      -webkit-backdrop-filter: var(--blur-glass);
+      background: var(--glass-bg-elevated);
       border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px rgba(0, 0, 0, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.22);
     }
     .icon-circle-btn svg {
       width: 20px; height: 20px; stroke: currentColor; fill: none;
@@ -278,8 +312,45 @@
       font-family: var(--font-serif);
       font-size: clamp(2.1rem, 8vw, 2.6rem);
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
+      display: inline-block;
       color: var(--text-primary);
+      background: linear-gradient(110deg, #9b9da6 0%, #dcdce2 36%, #ffffff 50%, #dcdce2 64%, #9b9da6 100%);
+      background-size: 230% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.18));
+      animation: brandSheenFloat 5.2s ease-in-out infinite;
+    }
+    body[data-theme="light"] .brand-title {
+      background: linear-gradient(110deg, #3a3c44 0%, #141416 36%, #888b96 50%, #141416 64%, #3a3c44 100%);
+      background-size: 230% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 8px rgba(20, 22, 26, 0.14));
+    }
+    body.perf-noanim .brand-title,
+    body.perf-nofx .brand-title,
+    body.perf-solid .brand-title {
+      background: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      -webkit-text-fill-color: var(--text-primary);
+      color: var(--text-primary);
+      filter: none;
+      animation: none;
+    }
+    @keyframes brandSheenFloat {
+      0%, 100% {
+        background-position: 115% 50%;
+        transform: translate3d(0, 0, 0);
+      }
+      50% {
+        background-position: -115% 50%;
+        transform: translate3d(0, -2.5px, 0);
+      }
     }
     .brand-subtitle {
       font-size: 0.72rem;
@@ -452,7 +523,7 @@
       width: 100%;
       display: flex; flex-direction: column;
       flex-shrink: 0;
-      animation: msgIn 0.16s ease-out both;
+      contain: layout style;
     }
     .msg-row.mine { align-items: flex-end; }
     .msg-row.theirs { align-items: flex-start; }
@@ -561,9 +632,8 @@
     .overlay-backdrop {
       position: fixed; inset: 0; z-index: 40;
       background: var(--scrim-bg);
-      backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass);
       display: flex; align-items: center; justify-content: center; padding: 16px;
-      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+      opacity: 0; pointer-events: none; transition: opacity 0.18s ease;
     }
     .overlay-backdrop.open { opacity: 1; pointer-events: auto; }
 
@@ -571,10 +641,10 @@
       width: 100%; max-width: 420px; max-height: 88vh; overflow-y: auto;
       border-radius: 28px; padding: 20px 18px;
       background: var(--glass-bg-solid);
-      backdrop-filter: var(--blur-heavy); -webkit-backdrop-filter: var(--blur-heavy);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.50);
       display: flex; flex-direction: column; gap: 14px;
+      contain: layout style;
     }
 
     .sheet-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -977,6 +1047,136 @@
     }
     .glass-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    .pou-bubble-guide-btn {
+      margin-top: 6px; padding: 4px 9px; border-radius: 999px;
+      background: var(--glass-bg-elevated); border: 1px solid var(--glass-border);
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 0.69rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .credits-hero {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+      padding: 14px; border-radius: 22px; background: var(--glass-bg); border: 1px solid var(--glass-border-soft);
+    }
+    .credits-badge {
+      padding: 4px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--accent-solid); color: var(--accent-contrast);
+    }
+    .credits-story {
+      font-size: 0.85rem; line-height: 1.56; color: var(--text-primary); white-space: pre-line;
+      padding: 14px; border-radius: 18px; background: var(--glass-bg); border: 1px solid var(--glass-border-soft);
+    }
+    .credits-entry-pill {
+      height: 36px; padding: 0 12px; border-radius: 999px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      color: var(--text-secondary); font-family: var(--font-sans); font-size: 0.72rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+
+    /* ---------------- SOCIAL HUB, STATS, LARK PLAYER & GAMES ---------------- */
+    .entry-social-btn {
+      width: 100%; height: 46px; border-radius: 17px;
+      background: var(--glass-bg-elevated); border: 1px solid var(--glass-border);
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 0.84rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+    .entry-social-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+    .pill-count-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 700;
+      background: var(--accent-solid); color: var(--accent-contrast);
+    }
+
+    .profile-stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .stat-tile {
+      padding: 9px 6px; border-radius: 14px; text-align: center;
+      background: var(--glass-bg-elevated); border: 1px solid var(--glass-border-soft);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-tile-val { font-family: var(--font-serif); font-size: 1.08rem; font-weight: 600; color: var(--text-primary); }
+    .stat-tile-lbl { font-size: 0.63rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    .activity-box {
+      padding: 11px 12px; border-radius: 16px;
+      background: var(--glass-bg-elevated); border: 1px solid var(--glass-border-soft);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .activity-header-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .activity-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.69rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary);
+    }
+    .activity-live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); flex-shrink: 0;
+    }
+    .activity-live-dot.active {
+      background: #4ade80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+    }
+    .activity-main-title { font-size: 0.88rem; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+    .activity-sub-text { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.35; }
+    .inline-input-row { display: flex; gap: 6px; align-items: center; }
+    .glass-input-sm {
+      flex: 1; height: 38px; padding: 0 12px; border-radius: 12px;
+      background: var(--glass-input-bg); border: 1px solid var(--glass-border);
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 0.82rem; outline: none;
+    }
+
+    .social-tabs-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 4px; border-radius: 16px; background: var(--glass-input-bg); border: 1px solid var(--glass-border-soft);
+    }
+    .social-tab-btn {
+      height: 36px; border: none; border-radius: 12px; background: transparent;
+      color: var(--text-secondary); font-family: var(--font-sans); font-size: 0.77rem; font-weight: 600; cursor: pointer;
+    }
+    .social-tab-btn.active { background: var(--accent-solid); color: var(--accent-contrast); }
+
+    .social-list { display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; }
+    .person-card {
+      padding: 11px 12px; border-radius: 18px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .person-card-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
+    .person-card-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .person-card-name {
+      font-size: 0.87rem; font-weight: 600; color: var(--text-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .person-card-sub {
+      font-size: 0.71rem; color: var(--text-secondary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .person-card-activity {
+      font-size: 0.68rem; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .person-card-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .mini-pill-btn {
+      height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--glass-border);
+      background: var(--glass-bg-elevated); color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 0.71rem; font-weight: 600; cursor: pointer;
+    }
+    .mini-pill-btn.primary { background: var(--accent-solid); color: var(--accent-contrast); border-color: transparent; }
+
+    .friend-code-bar {
+      padding: 10px 12px; border-radius: 16px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .friend-code-val {
+      font-size: 0.77rem; font-weight: 600; color: var(--text-primary);
+      font-family: monospace; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .chat-header .header-actions { gap: 4px; max-width: 62%; overflow-x: auto; scrollbar-width: none; }
+    .chat-header .header-actions::-webkit-scrollbar { display: none; }
+    .chat-header .icon-circle-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -998,6 +1198,12 @@
         </button>
 
         <div class="entry-top-actions">
+          <button id="openMusicEntryBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Música de fondo" style="width:36px;height:36px;min-width:36px;min-height:36px;">
+            <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </button>
+          <button id="openCreditsEntryBtn" class="credits-entry-pill glass-interactive" type="button" aria-label="Créditos">
+            Créditos
+          </button>
           <button id="openSettingsEntryBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Configuración">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
@@ -1054,6 +1260,12 @@
             Entrar a la sala
           </button>
         </form>
+
+        <button id="openSocialEntryBtn" class="entry-social-btn glass-interactive" type="button">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Buscar Personas · Amigos · Grupos</span>
+          <span id="entrySocialBadge" class="pill-count-badge hidden">0</span>
+        </button>
       </div>
 
       <p class="entry-footer">
@@ -1087,6 +1299,9 @@
         <div class="header-actions">
           <button id="offlineHubBtn" class="icon-circle-btn glass-interactive hidden" type="button" aria-label="Conexión sin internet">
             <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+          </button>
+          <button id="roomMembersBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Personas en sala y amigos">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           </button>
           <button id="chatProfileBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Mi perfil">
             <span id="chatAvatarWrap" class="mini-avatar-wrap frame-none" style="width:32px;height:32px;">
@@ -1186,6 +1401,39 @@
         </div>
       </div>
 
+      <!-- Ambient & Custom Background Music -->
+      <div id="bgmSettingsCard" class="section-card">
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Música de Fondo · Relajante</h4>
+            <p id="bgmStatusDesc">Melodías instrumentales elegantes o importa tu propia canción offline.</p>
+          </div>
+          <button id="pickBgmAudioBtn" type="button" class="mini-chip">+ Importar Audio</button>
+          <input id="bgmAudioInput" type="file" accept="audio/*" class="hidden" />
+        </div>
+
+        <div class="chip-row">
+          <button type="button" class="mini-chip active" data-bgm="off">Apagada</button>
+          <button type="button" class="mini-chip" data-bgm="chess">Ajedrez</button>
+          <button type="button" class="mini-chip" data-bgm="bistro">Restaurante Fino</button>
+          <button type="button" class="mini-chip" data-bgm="lounge">Cristal Zen</button>
+          <button type="button" class="mini-chip" data-bgm="rain_piano">Café Lluvia</button>
+          <button type="button" id="customBgmChip" class="mini-chip" data-bgm="custom">Mi Canción</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Volumen ambiente (<span id="bgmVolumeLabel">38%</span>)</h4>
+          </div>
+          <div class="chip-row">
+            <button id="bgmTogglePlayBtn" type="button" class="mini-pill-btn">Pausar</button>
+            <button id="clearCustomBgmBtn" type="button" class="mini-pill-btn hidden">Quitar audio</button>
+          </div>
+        </div>
+        <input id="bgmVolumeRange" type="range" min="5" max="100" value="38" style="width:100%;" aria-label="Volumen de música de fondo" />
+        <audio id="bgMusicAudio" loop preload="auto" class="hidden"></audio>
+      </div>
+
       <!-- Graphics / Low-End Optimizations -->
       <div class="section-card">
         <div class="setting-row">
@@ -1233,10 +1481,34 @@
 
         <div class="setting-row">
           <div class="setting-row-text">
-            <h4>Limitar mensajes visibles (40)</h4>
-            <p>Mantiene ligera la lista en chats muy largos.</p>
+            <h4>Limitar mensajes visibles (25)</h4>
+            <p>Mantiene ligera la memoria en chats largos.</p>
           </div>
           <button id="toggleLimitDom" type="button" class="switch-pill" aria-label="Limitar mensajes"></button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Modo Súper Sólido (Cero Overdraw)</h4>
+            <p>Quita transparencias y fondo ambiental para máxima fluidez en gama baja.</p>
+          </div>
+          <button id="toggleSolidSurface" type="button" class="switch-pill" aria-label="Modo sólido"></button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Desactivar filtros y marcos animados</h4>
+            <p>Elimina sombras filtradas y rotaciones continuas de GPU.</p>
+          </div>
+          <button id="toggleNoFx" type="button" class="switch-pill" aria-label="Quitar filtros"></button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Stickers compactos y carga rápida</h4>
+            <p>Reduce el tamaño de stickers en pantalla y suavizado pesado.</p>
+          </div>
+          <button id="toggleCompactStickers" type="button" class="switch-pill" aria-label="Stickers compactos"></button>
         </div>
 
         <div class="setting-row">
@@ -1266,6 +1538,28 @@
           <button type="button" class="mini-chip" data-switch-mode="internet">Online Global</button>
           <button type="button" class="mini-chip" data-switch-mode="bluetooth">Bluetooth</button>
           <button type="button" class="mini-chip" data-switch-mode="wifi">Zona Wi-Fi</button>
+        </div>
+      </div>
+
+      <!-- Social Hub Shortcut inside Settings -->
+      <div class="section-card">
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Personas, Amigos y Grupos</h4>
+            <p>Busca usuarios con FinoMessage, agrega amigos y crea salas grupales.</p>
+          </div>
+          <button id="openSocialSettingsBtn" type="button" class="mini-chip active">Abrir</button>
+        </div>
+      </div>
+
+      <!-- Credits Button inside Settings -->
+      <div class="section-card">
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Créditos de FinoMessage</h4>
+            <p>Creado por Pou_Fino_BS · Historia del proyecto y TikTok.</p>
+          </div>
+          <button id="openCreditsSettingsBtn" type="button" class="mini-chip active">Ver Créditos</button>
         </div>
       </div>
     </div>
@@ -1300,6 +1594,61 @@
           </div>
           <h3 id="profileDisplayName" style="font-family:var(--font-serif);font-size:1.2rem;">Usuario</h3>
           <p id="profileDisplayBio" style="font-size:0.82rem;color:var(--text-secondary);line-height:1.4;">Disponible en FinoMessage</p>
+        </div>
+      </div>
+
+      <!-- Peer Actions (Shown when viewing someone else's profile) -->
+      <div id="profilePeerActions" class="chip-row hidden">
+        <button id="profileAddFriendBtn" type="button" class="btn-glass-action primary" style="flex:1;">Agregar a Amigos</button>
+        <button id="profileDirectChatBtn" type="button" class="btn-glass-action" style="flex:1;">Chat Privado</button>
+        <button id="profileCopyIdBtn" type="button" class="btn-glass-action">ID</button>
+      </div>
+
+      <!-- Profile Stats + Lark Player + Current Game -->
+      <div id="profileActivitySection" class="section-card">
+        <div class="field-label">Estadísticas de Perfil</div>
+        <div class="profile-stats-grid">
+          <div class="stat-tile"><span id="statMessagesVal" class="stat-tile-val">0</span><span class="stat-tile-lbl">Mensajes</span></div>
+          <div class="stat-tile"><span id="statStickersVal" class="stat-tile-val">0</span><span class="stat-tile-lbl">Stickers</span></div>
+          <div class="stat-tile"><span id="statFriendsVal" class="stat-tile-val">0</span><span class="stat-tile-lbl">Amigos</span></div>
+          <div class="stat-tile"><span id="statRoomsVal" class="stat-tile-val">0</span><span class="stat-tile-lbl">Salas</span></div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-header-row">
+            <span class="activity-kicker"><span id="profileMusicDot" class="activity-live-dot"></span>Música · Lark Player</span>
+            <span id="profileMusicBadge" class="mini-pill-btn" style="height:24px;line-height:22px;padding:0 8px;pointer-events:none;">Sin música</span>
+          </div>
+          <div id="profileMusicTitle" class="activity-main-title">Nada reproduciéndose</div>
+          <div id="profileMusicArtist" class="activity-sub-text">Vincula Lark Player para mostrar qué escuchas en vivo.</div>
+          <div id="profileOwnMusicControls" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+            <div class="chip-row">
+              <button id="linkLarkPlayerBtn" type="button" class="mini-chip active">Vincular Lark Player</button>
+              <button id="openLarkPlayerBtn" type="button" class="mini-chip">Abrir Lark Player</button>
+              <button id="clearMusicStatusBtn" type="button" class="mini-chip">Limpiar</button>
+            </div>
+            <div class="inline-input-row">
+              <input id="manualSongInput" class="glass-input-sm" type="text" maxlength="55" placeholder="O escribe canción actual..." />
+              <button id="setManualSongBtn" type="button" class="mini-pill-btn primary">Fijar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="activity-box">
+          <div class="activity-header-row">
+            <span class="activity-kicker"><span id="profileGameDot" class="activity-live-dot"></span>Jugando ahora</span>
+            <button id="launchProfileGameBtn" type="button" class="mini-pill-btn hidden">Abrir</button>
+          </div>
+          <div id="profileGameName" class="activity-main-title">Sin juego activo</div>
+          <div id="profileGameSub" class="activity-sub-text">Ningún juego seleccionado todavía.</div>
+          <div id="profileOwnGameControls" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+            <div id="installedGamesChips" class="chip-row"></div>
+            <div class="inline-input-row">
+              <input id="manualGameInput" class="glass-input-sm" type="text" maxlength="40" placeholder="Ej. Free Fire, Brawl Stars..." />
+              <button id="setManualGameBtn" type="button" class="mini-pill-btn primary">Poner</button>
+              <button id="clearGameStatusBtn" type="button" class="mini-pill-btn">Quitar</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1383,6 +1732,80 @@
         </div>
 
         <button id="saveProfileBtn" type="button" class="btn-primary-glass glass-interactive">Guardar Perfil Offline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM MEMBERS MODAL -->
+  <div id="roomMembersModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Personas en la sala">
+    <div class="glass-sheet-card">
+      <div class="sheet-header">
+        <h2 class="sheet-title">En esta sala</h2>
+        <div class="chip-row">
+          <button id="roomToSocialBtn" type="button" class="mini-chip active">Buscar / Amigos</button>
+          <button id="closeRoomMembersBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="roomMembersSubtitle" class="activity-sub-text">Toca a cualquier persona para ver su perfil, música en Lark Player, juegos y estadísticas.</p>
+      <div id="roomMembersList" class="social-list"></div>
+    </div>
+  </div>
+
+  <!-- SOCIAL HUB MODAL (BUSCAR PERSONAS, AMIGOS Y GRUPOS) -->
+  <div id="socialHubModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Personas, Amigos y Grupos">
+    <div class="glass-sheet-card">
+      <div class="sheet-header">
+        <h2 class="sheet-title">Comunidad</h2>
+        <button id="closeSocialHubBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="friend-code-bar">
+        <div style="min-width:0;">
+          <div class="field-label">Tu ID de FinoMessage</div>
+          <div id="myFriendIdText" class="friend-code-val">---</div>
+        </div>
+        <button id="copyMyFriendIdBtn" type="button" class="mini-pill-btn primary">Copiar ID</button>
+      </div>
+
+      <div class="social-tabs-row" role="tablist">
+        <button type="button" class="social-tab-btn active" data-social-tab="search">Buscar</button>
+        <button type="button" class="social-tab-btn" data-social-tab="friends">Amigos</button>
+        <button type="button" class="social-tab-btn" data-social-tab="groups">Grupos</button>
+      </div>
+
+      <!-- TAB 1: SEARCH PEOPLE -->
+      <div id="socialSearchTab" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="offline-status-box" id="directoryStatusBox">Conectando al directorio global de FinoMessage…</div>
+        <div class="inline-input-row">
+          <input id="socialSearchInput" class="glass-input-sm" type="text" placeholder="Buscar por nombre, juego o canción…" />
+          <button id="refreshDirectoryBtn" type="button" class="mini-pill-btn">Actualizar</button>
+        </div>
+        <div class="inline-input-row">
+          <input id="addByCodeInput" class="glass-input-sm" type="text" placeholder="Agregar amigo pegando su ID…" />
+          <button id="addByCodeBtn" type="button" class="mini-pill-btn primary">Agregar</button>
+        </div>
+        <div id="socialSearchList" class="social-list"></div>
+      </div>
+
+      <!-- TAB 2: FRIENDS LIST -->
+      <div id="socialFriendsTab" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="friendsListContainer" class="social-list"></div>
+      </div>
+
+      <!-- TAB 3: GROUPS -->
+      <div id="socialGroupsTab" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="section-card">
+          <span class="field-label">Crear Nuevo Grupo</span>
+          <input id="newGroupNameInput" class="glass-input-sm" type="text" maxlength="28" placeholder="Nombre del grupo (ej. Escuadra)" />
+          <span class="field-label" style="margin-top:2px;">Elige amigos para invitar</span>
+          <div id="groupFriendPicker" class="chip-row"></div>
+          <button id="createGroupBtn" type="button" class="btn-glass-action primary">Crear Grupo e Invitar</button>
+        </div>
+        <div id="groupsListContainer" class="social-list"></div>
       </div>
     </div>
   </div>
@@ -1535,7 +1958,8 @@
   <!-- FLOATING INTERACTIVE POU ASSISTANT -->
   <div id="pouFabDock" class="pou-fab-dock">
     <div id="pouSpeechBubble" class="pou-speech-bubble">
-      ¡Hola! Soy Pou. Tócame si necesitas ayuda.
+      <div id="pouSpeechText">¡Hola! Soy Pou. Tócame para un chiste de humor negro.</div>
+      <button id="pouSpeechGuideBtn" class="pou-bubble-guide-btn hidden" type="button">Abrir guía ›</button>
     </div>
     <button id="pouOrbBtn" class="pou-orb-btn" type="button" aria-label="Asistente interactivo Pou">
       <img class="pou-char-img idle-frame" src="pou_idle.png" alt="Pou asistente" />
@@ -1560,13 +1984,16 @@
         </div>
         <div class="pou-hero-text">
           <h3 id="pouMoodTitle">Siempre a tu servicio</h3>
-          <p id="pouContextAdvice">Te ayudo con salas online, Bluetooth, Zona Wi-Fi, tu perfil y stickers.</p>
+          <p id="pouContextAdvice">Tócame para un chiste de humor negro o elige una ayuda abajo.</p>
         </div>
       </div>
 
       <div id="pouAnswerBox" class="pou-guide-answer hidden"></div>
 
       <div class="pou-guide-chips">
+        <button type="button" id="pouDarkJokeBtn" class="pou-guide-btn glass-interactive">
+          <span>Contar chiste de humor negro</span><span>›</span>
+        </button>
         <button type="button" class="pou-guide-btn glass-interactive" data-topic="rooms">
           <span>¿Cómo entrar Online o Sin Internet?</span><span>›</span>
         </button>
@@ -1582,6 +2009,36 @@
         <button type="button" id="pouOpenOfflineShortcut" class="pou-guide-btn glass-interactive hidden">
           <span>Abrir conexión Bluetooth / Wi-Fi</span><span>›</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDITS MODAL -->
+  <div id="creditsModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Créditos">
+    <div class="glass-sheet-card">
+      <div class="sheet-header">
+        <h2 class="sheet-title">Créditos</h2>
+        <button id="closeCreditsBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="credits-hero">
+        <span class="credits-badge">Creado por: Pou_Fino_BS</span>
+        <p style="font-size:0.78rem;color:var(--text-secondary);">FinoMessage · Comunicación con y sin Wi-Fi</p>
+      </div>
+
+      <div class="credits-story">Creado por: Pou_Fino_BS
+
+Es un proyecto más que todo con el fin de hacer una app que sirva como un WhatsApp pero sin Wi-Fi, porque pues soy de Venezuela y se va mucho la luz.
+
+Si te gusta la app podrías seguirme en TikTok, me ayudaría mucho. Me encuentro como: Pou_Fino_BS
+
+Muchas gracias por descargar mi app.</div>
+
+      <div class="offline-btn-row">
+        <button id="copyCreatorHandleBtn" type="button" class="btn-glass-action glass-interactive">Copiar @Pou_Fino_BS</button>
+        <button id="openTiktokBtn" type="button" class="btn-glass-action primary glass-interactive">Seguir en TikTok</button>
       </div>
     </div>
   </div>
@@ -1857,6 +2314,9 @@
       const toggleNoShadows = document.getElementById('toggleNoShadows');
       const togglePauseVideos = document.getElementById('togglePauseVideos');
       const toggleLimitDom = document.getElementById('toggleLimitDom');
+      const toggleSolidSurface = document.getElementById('toggleSolidSurface');
+      const toggleNoFx = document.getElementById('toggleNoFx');
+      const toggleCompactStickers = document.getElementById('toggleCompactStickers');
       const toggleLiteMedia = document.getElementById('toggleLiteMedia');
       const toggleHidePou = document.getElementById('toggleHidePou');
       const applyLowEndPresetBtn = document.getElementById('applyLowEndPresetBtn');
@@ -1864,12 +2324,57 @@
       const pickWallpaperBtn = document.getElementById('pickWallpaperBtn');
       const wallpaperFileInput = document.getElementById('wallpaperFileInput');
       const customWpSwatch = document.getElementById('customWpSwatch');
+      const openMusicEntryBtn = document.getElementById('openMusicEntryBtn');
+      const bgmSettingsCard = document.getElementById('bgmSettingsCard');
+      const bgmStatusDesc = document.getElementById('bgmStatusDesc');
+      const pickBgmAudioBtn = document.getElementById('pickBgmAudioBtn');
+      const bgmAudioInput = document.getElementById('bgmAudioInput');
+      const customBgmChip = document.getElementById('customBgmChip');
+      const bgmVolumeLabel = document.getElementById('bgmVolumeLabel');
+      const bgmTogglePlayBtn = document.getElementById('bgmTogglePlayBtn');
+      const clearCustomBgmBtn = document.getElementById('clearCustomBgmBtn');
+      const bgmVolumeRange = document.getElementById('bgmVolumeRange');
+      const bgMusicAudio = document.getElementById('bgMusicAudio');
+      const creditsModal = document.getElementById('creditsModal');
+      const openCreditsEntryBtn = document.getElementById('openCreditsEntryBtn');
+      const openCreditsSettingsBtn = document.getElementById('openCreditsSettingsBtn');
+      const closeCreditsBtn = document.getElementById('closeCreditsBtn');
+      const copyCreatorHandleBtn = document.getElementById('copyCreatorHandleBtn');
+      const openTiktokBtn = document.getElementById('openTiktokBtn');
 
-      // Profile DOM
+      // Profile & Activity DOM
       const profileModal = document.getElementById('profileModal');
       const profileModalTitle = document.getElementById('profileModalTitle');
       const closeProfileBtn = document.getElementById('closeProfileBtn');
       const profileEditorControls = document.getElementById('profileEditorControls');
+      const profilePeerActions = document.getElementById('profilePeerActions');
+      const profileAddFriendBtn = document.getElementById('profileAddFriendBtn');
+      const profileDirectChatBtn = document.getElementById('profileDirectChatBtn');
+      const profileCopyIdBtn = document.getElementById('profileCopyIdBtn');
+      const statMessagesVal = document.getElementById('statMessagesVal');
+      const statStickersVal = document.getElementById('statStickersVal');
+      const statFriendsVal = document.getElementById('statFriendsVal');
+      const statRoomsVal = document.getElementById('statRoomsVal');
+      const profileMusicDot = document.getElementById('profileMusicDot');
+      const profileMusicBadge = document.getElementById('profileMusicBadge');
+      const profileMusicTitle = document.getElementById('profileMusicTitle');
+      const profileMusicArtist = document.getElementById('profileMusicArtist');
+      const profileOwnMusicControls = document.getElementById('profileOwnMusicControls');
+      const linkLarkPlayerBtn = document.getElementById('linkLarkPlayerBtn');
+      const openLarkPlayerBtn = document.getElementById('openLarkPlayerBtn');
+      const clearMusicStatusBtn = document.getElementById('clearMusicStatusBtn');
+      const manualSongInput = document.getElementById('manualSongInput');
+      const setManualSongBtn = document.getElementById('setManualSongBtn');
+      const profileGameDot = document.getElementById('profileGameDot');
+      const launchProfileGameBtn = document.getElementById('launchProfileGameBtn');
+      const profileGameName = document.getElementById('profileGameName');
+      const profileGameSub = document.getElementById('profileGameSub');
+      const profileOwnGameControls = document.getElementById('profileOwnGameControls');
+      const installedGamesChips = document.getElementById('installedGamesChips');
+      const manualGameInput = document.getElementById('manualGameInput');
+      const setManualGameBtn = document.getElementById('setManualGameBtn');
+      const clearGameStatusBtn = document.getElementById('clearGameStatusBtn');
+
       const profileBannerPreview = document.getElementById('profileBannerPreview');
       const profileBannerImg = document.getElementById('profileBannerImg');
       const profileBannerVideo = document.getElementById('profileBannerVideo');
@@ -1896,6 +2401,36 @@
       const customFrameFileInput = document.getElementById('customFrameFileInput');
       const clearCustomFrameImgBtn = document.getElementById('clearCustomFrameImgBtn');
       const saveProfileBtn = document.getElementById('saveProfileBtn');
+
+      // Room Members & Social Hub DOM
+      const openSocialEntryBtn = document.getElementById('openSocialEntryBtn');
+      const entrySocialBadge = document.getElementById('entrySocialBadge');
+      const openSocialSettingsBtn = document.getElementById('openSocialSettingsBtn');
+      const roomMembersBtn = document.getElementById('roomMembersBtn');
+      const roomMembersModal = document.getElementById('roomMembersModal');
+      const roomToSocialBtn = document.getElementById('roomToSocialBtn');
+      const closeRoomMembersBtn = document.getElementById('closeRoomMembersBtn');
+      const roomMembersSubtitle = document.getElementById('roomMembersSubtitle');
+      const roomMembersList = document.getElementById('roomMembersList');
+
+      const socialHubModal = document.getElementById('socialHubModal');
+      const closeSocialHubBtn = document.getElementById('closeSocialHubBtn');
+      const myFriendIdText = document.getElementById('myFriendIdText');
+      const copyMyFriendIdBtn = document.getElementById('copyMyFriendIdBtn');
+      const socialSearchTab = document.getElementById('socialSearchTab');
+      const socialFriendsTab = document.getElementById('socialFriendsTab');
+      const socialGroupsTab = document.getElementById('socialGroupsTab');
+      const directoryStatusBox = document.getElementById('directoryStatusBox');
+      const socialSearchInput = document.getElementById('socialSearchInput');
+      const refreshDirectoryBtn = document.getElementById('refreshDirectoryBtn');
+      const addByCodeInput = document.getElementById('addByCodeInput');
+      const addByCodeBtn = document.getElementById('addByCodeBtn');
+      const socialSearchList = document.getElementById('socialSearchList');
+      const friendsListContainer = document.getElementById('friendsListContainer');
+      const newGroupNameInput = document.getElementById('newGroupNameInput');
+      const groupFriendPicker = document.getElementById('groupFriendPicker');
+      const createGroupBtn = document.getElementById('createGroupBtn');
+      const groupsListContainer = document.getElementById('groupsListContainer');
 
       // Sticker Tray & Studio DOM
       const toggleStickersBtn = document.getElementById('toggleStickersBtn');
@@ -1956,12 +2491,15 @@
       const pouFabDock = document.getElementById('pouFabDock');
       const pouOrbBtn = document.getElementById('pouOrbBtn');
       const pouSpeechBubble = document.getElementById('pouSpeechBubble');
+      const pouSpeechText = document.getElementById('pouSpeechText');
+      const pouSpeechGuideBtn = document.getElementById('pouSpeechGuideBtn');
       const pouGuideModal = document.getElementById('pouGuideModal');
       const closePouGuideBtn = document.getElementById('closePouGuideBtn');
       const pouModalAvatar = document.getElementById('pouModalAvatar');
       const pouMoodTitle = document.getElementById('pouMoodTitle');
       const pouContextAdvice = document.getElementById('pouContextAdvice');
       const pouAnswerBox = document.getElementById('pouAnswerBox');
+      const pouDarkJokeBtn = document.getElementById('pouDarkJokeBtn');
       const pouOpenSettingsShortcut = document.getElementById('pouOpenSettingsShortcut');
       const pouOpenOfflineShortcut = document.getElementById('pouOpenOfflineShortcut');
 
@@ -2044,27 +2582,40 @@
       let toastTimer = null;
       let pouTipTimer = null;
 
+      let cacheSaveTimer = null;
+      let lastRenderedTs = -1;
+      let lastRenderedId = '';
+
       // Settings State
       let appSettings = {
         theme: 'dark',
         wallpaper: 'default',
         customWallpaperData: '',
         customWallpaperIsVideo: false,
+        bgmMode: 'off',
+        bgmVolume: 38,
+        customBgmName: '',
         noBlur: false,
         noAnim: false,
         noShadows: false,
         pauseVideos: false,
         limitDom: false,
+        solidSurface: false,
+        noFx: false,
+        compactStickers: false,
         liteMedia: false,
         hidePou: false
       };
 
-      // Runtime Blob URLs for offline videos
+      // Runtime Blob URLs for offline media
       let wallpaperVideoUrl = '';
+      let customBgmUrl = '';
       let myBannerVideoUrl = '';
       let myAvatarVideoUrl = '';
+      let bgmUserPaused = false;
+      let bgmCallPaused = false;
 
-      // Offline Profile State
+      // Offline Profile & Activity State
       let myProfile = {
         name: localStorage.getItem(STORAGE_NAME) || 'Usuario',
         bio: 'Disponible en FinoMessage',
@@ -2078,8 +2629,24 @@
         customFrameColor: '#f5f5f7',
         customFrameStyle: 'solid',
         customFrameWidth: '4px',
-        customFrameImg: ''
+        customFrameImg: '',
+        music: { title: '', artist: '', player: '', isPlaying: false, manual: false },
+        game: { name: '', packageName: '' },
+        stats: { messages: 0, stickers: 0, rooms: 0, friends: 0 },
+        joinedRooms: []
       };
+
+      // Social State (Friends, Groups, Global Directory)
+      let friendsList = [];
+      let groupsList = [];
+      const directoryPeers = new Map();
+      let directoryMqttClient = null;
+      let directoryConnected = false;
+      let activeSocialTab = 'search';
+      let currentViewedProfile = null;
+      let selectedGroupMemberIds = new Set();
+      let profileSaveTimer = null;
+      let nativeMediaSnapshot = { larkInstalled: false, listenerEnabled: false, trackTitle: '', trackArtist: '', playerName: '', isPlaying: false, audioActive: false };
 
       // Custom Stickers
       let customStickers = [];
@@ -2165,6 +2732,9 @@
         document.body.classList.toggle('perf-noblur', appSettings.noBlur);
         document.body.classList.toggle('perf-noanim', appSettings.noAnim);
         document.body.classList.toggle('perf-noshadow', appSettings.noShadows);
+        document.body.classList.toggle('perf-solid', appSettings.solidSurface);
+        document.body.classList.toggle('perf-nofx', appSettings.noFx);
+        document.body.classList.toggle('perf-compactstickers', appSettings.compactStickers);
         document.body.classList.toggle('perf-compact', appSettings.liteMedia);
         document.body.classList.toggle('perf-hidepou', appSettings.hidePou);
 
@@ -2180,6 +2750,9 @@
         toggleNoShadows.classList.toggle('on', appSettings.noShadows);
         togglePauseVideos.classList.toggle('on', appSettings.pauseVideos);
         toggleLimitDom.classList.toggle('on', appSettings.limitDom);
+        toggleSolidSurface.classList.toggle('on', appSettings.solidSurface);
+        toggleNoFx.classList.toggle('on', appSettings.noFx);
+        toggleCompactStickers.classList.toggle('on', appSettings.compactStickers);
         toggleLiteMedia.classList.toggle('on', appSettings.liteMedia);
         toggleHidePou.classList.toggle('on', appSettings.hidePou);
 
@@ -2214,24 +2787,419 @@
         document.querySelectorAll('[data-wp]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.wp === appSettings.wallpaper);
         });
+
+        // Background Music UI sync
+        const bgmLabels = {
+          off: 'Melodías instrumentales elegantes o importa tu propia canción offline.',
+          chess: 'Sonando: Ajedrez Nocturno (Piano suave instrumental)',
+          bistro: 'Sonando: Restaurante Fino (Jazz lounge elegante)',
+          lounge: 'Sonando: Cristal Zen (Ambiente relajante)',
+          rain_piano: 'Sonando: Café con Lluvia (Piano y lluvia tenue)',
+          custom: appSettings.customBgmName ? `Sonando: ${appSettings.customBgmName}` : 'Mi Canción personalizada'
+        };
+        document.querySelectorAll('[data-bgm]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.bgm === (appSettings.bgmMode || 'off'));
+        });
+        if (customBgmChip) {
+          customBgmChip.textContent = appSettings.customBgmName
+            ? (appSettings.customBgmName.length > 14 ? appSettings.customBgmName.slice(0, 13) + '…' : appSettings.customBgmName)
+            : 'Mi Canción';
+        }
+        if (bgmStatusDesc) {
+          bgmStatusDesc.textContent = (appSettings.bgmMode !== 'off' && bgmUserPaused)
+            ? 'Música en pausa'
+            : (bgmLabels[appSettings.bgmMode || 'off'] || bgmLabels.off);
+        }
+        if (bgmVolumeRange) bgmVolumeRange.value = String(appSettings.bgmVolume ?? 38);
+        if (bgmVolumeLabel) bgmVolumeLabel.textContent = `${appSettings.bgmVolume ?? 38}%`;
+        if (bgmTogglePlayBtn) {
+          bgmTogglePlayBtn.classList.toggle('hidden', (appSettings.bgmMode || 'off') === 'off');
+          bgmTogglePlayBtn.textContent = bgmUserPaused ? 'Reanudar' : 'Pausar';
+        }
+        if (clearCustomBgmBtn) clearCustomBgmBtn.classList.toggle('hidden', !customBgmUrl);
+        if (openMusicEntryBtn) {
+          const playingNow = (appSettings.bgmMode || 'off') !== 'off' && !bgmUserPaused;
+          openMusicEntryBtn.style.borderColor = playingNow ? 'var(--accent-solid)' : '';
+          openMusicEntryBtn.style.background = playingNow ? 'var(--accent-solid)' : '';
+          openMusicEntryBtn.style.color = playingNow ? 'var(--accent-contrast)' : '';
+        }
       }
+
+      // ---------- PURE INSTRUMENTAL AMBIENT MUSIC ENGINE & CUSTOM BGM ----------
+      const AmbientMusicEngine = (() => {
+        let ctx = null;
+        let masterGain = null;
+        let stepTimer = null;
+        let rainNode = null;
+        let rainGain = null;
+        let currentPreset = 'off';
+        let stepIndex = 0;
+
+        // Notes (Hz) for warm lounge / chess / bistro progressions
+        const N = {
+          C2: 65.41, D2: 73.42, E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, B2: 123.47,
+          C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+          C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, B4: 493.88,
+          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+        };
+
+        function ensureContext() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+            masterGain = ctx.createGain();
+            masterGain.gain.value = ((appSettings.bgmVolume ?? 38) / 100) * 0.42;
+
+            // Warm analog low-pass filter + subtle lounge echo
+            const warmFilter = ctx.createBiquadFilter();
+            warmFilter.type = 'lowpass';
+            warmFilter.frequency.value = 1180;
+            warmFilter.Q.value = 0.45;
+
+            const delay = ctx.createDelay(1.0);
+            delay.delayTime.value = 0.29;
+            const fbGain = ctx.createGain();
+            fbGain.gain.value = 0.24;
+            const echoFilter = ctx.createBiquadFilter();
+            echoFilter.type = 'lowpass';
+            echoFilter.frequency.value = 740;
+
+            masterGain.connect(warmFilter);
+            warmFilter.connect(ctx.destination);
+            warmFilter.connect(delay);
+            delay.connect(echoFilter);
+            echoFilter.connect(fbGain);
+            fbGain.connect(delay);
+            echoFilter.connect(ctx.destination);
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function setVolume(pct) {
+          const norm = Math.max(0, Math.min(1, Number(pct) / 100));
+          if (masterGain && ctx) {
+            masterGain.gain.setTargetAtTime(norm * 0.42, ctx.currentTime, 0.08);
+          }
+          if (bgMusicAudio) bgMusicAudio.volume = norm;
+        }
+
+        function playWarmKey(freq, offset, dur, vol = 0.14) {
+          if (!ctx || !masterGain || !freq) return;
+          const t = ctx.currentTime + offset;
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, t);
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 2, t);
+
+          const g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.11, t);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + Math.min(dur * 0.45, 0.8));
+
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.032);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+          osc1.connect(g);
+          osc2.connect(g2);
+          g2.connect(g);
+          g.connect(masterGain);
+
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + dur + 0.06);
+          osc2.stop(t + dur + 0.06);
+        }
+
+        function playSoftPad(freq, offset, dur, vol = 0.08) {
+          if (!ctx || !masterGain || !freq) return;
+          const t = ctx.currentTime + offset;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.42);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + dur + 0.08);
+        }
+
+        function startRainWhisper() {
+          stopRainWhisper();
+          if (!ctx || !masterGain) return;
+          const len = ctx.sampleRate * 2;
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2) * 0.18;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 640;
+          const g = ctx.createGain();
+          g.gain.value = 0.045;
+          src.connect(lp);
+          lp.connect(g);
+          g.connect(masterGain);
+          src.start();
+          rainNode = src;
+          rainGain = g;
+        }
+
+        function stopRainWhisper() {
+          if (rainNode) {
+            try { rainNode.stop(); } catch (_) {}
+            rainNode = null;
+          }
+          rainGain = null;
+        }
+
+        function runTick() {
+          if (!ctx || ctx.state !== 'running') return;
+          if (currentPreset === 'chess') {
+            // Contemplative chess-parlor waltz arpeggios (Am9 -> Fmaj7 -> Dm9 -> Em7)
+            const bars = [
+              { bass: N.A2, arp: [N.E3, N.A3, N.B3, N.C4, N.E4, N.C4] },
+              { bass: N.F2, arp: [N.C3, N.F3, N.A3, N.C4, N.E4, N.A3] },
+              { bass: N.D3, arp: [N.A3, N.D4, N.E4, N.F4, N.A4, N.F4] },
+              { bass: N.E2, arp: [N.B2, N.E3, N.G3, N.B3, N.D4, N.B3] }
+            ];
+            const bar = bars[Math.floor(stepIndex / 6) % bars.length];
+            const beat = stepIndex % 6;
+            if (beat === 0) playSoftPad(bar.bass, 0, 2.7, 0.13);
+            playWarmKey(bar.arp[beat], 0, 1.35, beat === 0 ? 0.13 : 0.095);
+            if (beat === 3 && Math.random() > 0.35) playWarmKey(bar.arp[4] * 2, 0.02, 1.6, 0.045);
+          } else if (currentPreset === 'bistro') {
+            // Upscale French / Jazz lounge Rhodes chords (Cmaj9 -> Am7 -> Dm9 -> G13)
+            const chords = [
+              { bass: N.C2, keys: [N.E3, N.G3, N.B3, N.D4], mel: [N.G4, N.E4, N.B4, N.D5] },
+              { bass: N.A2, keys: [N.G3, N.C4, N.E4, N.G4], mel: [N.E4, N.C4, N.A4, N.G4] },
+              { bass: N.D2, keys: [N.F3, N.A3, N.C4, N.E4], mel: [N.F4, N.A4, N.C5, N.E4] },
+              { bass: N.G2, keys: [N.F3, N.A3, N.B3, N.E4], mel: [N.D4, N.E4, N.G4, N.B4] }
+            ];
+            const ch = chords[Math.floor(stepIndex / 4) % chords.length];
+            const beat = stepIndex % 4;
+            if (beat === 0) {
+              playSoftPad(ch.bass, 0, 2.5, 0.14);
+              ch.keys.forEach((f, idx) => playWarmKey(f, idx * 0.045, 2.1, 0.078));
+            } else if (beat === 2) {
+              playWarmKey(ch.keys[1], 0, 1.1, 0.06);
+              playWarmKey(ch.keys[3], 0.03, 1.1, 0.06);
+            }
+            if (beat === 1 || beat === 3) {
+              const mNote = ch.mel[(stepIndex + beat) % ch.mel.length];
+              if (Math.random() > 0.25) playWarmKey(mNote, 0.06, 1.15, 0.07);
+            }
+          } else if (currentPreset === 'lounge') {
+            // Deeply relaxing luxury spa / obsidian ambient pads
+            const pads = [
+              [N.F2, N.C3, N.A3, N.E4, N.G4],
+              [N.E2, N.B2, N.G3, N.D4, N.B4],
+              [N.D2, N.A2, N.F3, N.C4, N.E4],
+              [N.C2, N.G2, N.E3, N.B3, N.D4]
+            ];
+            const chord = pads[stepIndex % pads.length];
+            chord.forEach((f, idx) => {
+              if (idx < 3) playSoftPad(f, idx * 0.14, 3.6, 0.085);
+              else playWarmKey(f, 0.35 + idx * 0.28, 2.8, 0.06);
+            });
+          } else if (currentPreset === 'rain_piano') {
+            // Rainy evening café piano (Em9 -> Cmaj7 -> G6 -> Dadd9)
+            const bars = [
+              { bass: N.E2, keys: [N.G3, N.B3, N.Fs4, N.D4] },
+              { bass: N.C2, keys: [N.G3, N.B3, N.E4, N.G4] },
+              { bass: N.G2, keys: [N.B3, N.D4, N.E4, N.B4] },
+              { bass: N.D2, keys: [N.A3, N.Fs4, N.E4, N.A4] }
+            ];
+            const bar = bars[Math.floor(stepIndex / 4) % bars.length];
+            const beat = stepIndex % 4;
+            if (beat === 0) playSoftPad(bar.bass, 0, 2.9, 0.11);
+            if (beat === 0 || beat === 2) playWarmKey(bar.keys[beat], 0, 1.9, 0.10);
+            if (beat === 1 || beat === 3) {
+              if (Math.random() > 0.3) playWarmKey(bar.keys[beat], 0.08, 1.7, 0.075);
+            }
+          }
+          stepIndex++;
+        }
+
+        function stop() {
+          clearInterval(stepTimer);
+          stepTimer = null;
+          stopRainWhisper();
+          currentPreset = 'off';
+          if (bgMusicAudio) {
+            try { bgMusicAudio.pause(); } catch (_) {}
+          }
+        }
+
+        function start(mode) {
+          stop();
+          if (!mode || mode === 'off' || bgmUserPaused || bgmCallPaused) return;
+          if (mode === 'custom') {
+            if (!customBgmUrl || !bgMusicAudio) return;
+            if (bgMusicAudio.src !== customBgmUrl) bgMusicAudio.src = customBgmUrl;
+            bgMusicAudio.volume = Math.max(0, Math.min(1, (appSettings.bgmVolume ?? 38) / 100));
+            bgMusicAudio.play().catch(() => {});
+            currentPreset = 'custom';
+            return;
+          }
+          ensureContext();
+          if (!ctx) return;
+          currentPreset = mode;
+          stepIndex = 0;
+          setVolume(appSettings.bgmVolume ?? 38);
+          if (mode === 'rain_piano') startRainWhisper();
+
+          const intervalMs =
+            mode === 'chess' ? 460 :
+            mode === 'bistro' ? 620 :
+            mode === 'lounge' ? 2800 : 720;
+          runTick();
+          stepTimer = setInterval(runTick, intervalMs);
+        }
+
+        function resumeIfNeeded() {
+          const mode = appSettings.bgmMode || 'off';
+          if (mode === 'off' || bgmUserPaused || bgmCallPaused) return;
+          if (mode === 'custom') {
+            if (bgMusicAudio && customBgmUrl && bgMusicAudio.paused) {
+              bgMusicAudio.play().catch(() => {});
+            }
+          } else {
+            if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+            if (!stepTimer) start(mode);
+          }
+        }
+
+        return { start, stop, setVolume, resumeIfNeeded };
+      })();
+
+      // Unlock WebAudio on very first user touch anywhere if a preset/song is already saved
+      window.addEventListener('pointerdown', () => {
+        if ((appSettings.bgmMode || 'off') !== 'off' && !bgmUserPaused && !bgmCallPaused) {
+          AmbientMusicEngine.resumeIfNeeded();
+        }
+      }, { passive: true });
+
+      window.onAndroidLifecyclePause = () => {
+        AmbientMusicEngine.stop();
+      };
+      window.onAndroidLifecycleResume = () => {
+        if ((appSettings.bgmMode || 'off') !== 'off' && !bgmUserPaused && !bgmCallPaused) {
+          AmbientMusicEngine.start(appSettings.bgmMode);
+        }
+      };
 
       async function saveSettings() {
         applySettingsToDom();
         await FinoDB.setKV('settings', appSettings);
       }
 
-      function openSettingsModal() {
+      function openSettingsModal(focusBgm = false) {
         document.querySelectorAll('[data-switch-mode]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.switchMode === selectedTransport);
         });
         settingsModal.classList.add('open');
+        if (focusBgm && bgmSettingsCard) {
+          requestAnimationFrame(() => bgmSettingsCard.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        }
       }
 
-      openSettingsEntryBtn.addEventListener('click', openSettingsModal);
-      openSettingsChatBtn.addEventListener('click', openSettingsModal);
+      openSettingsEntryBtn.addEventListener('click', () => openSettingsModal(false));
+      openSettingsChatBtn.addEventListener('click', () => openSettingsModal(false));
+      openMusicEntryBtn.addEventListener('click', () => openSettingsModal(true));
       closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
       settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+      document.querySelectorAll('[data-bgm]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const mode = btn.dataset.bgm;
+          if (mode === 'custom' && !customBgmUrl) {
+            bgmAudioInput.value = '';
+            bgmAudioInput.click();
+            return;
+          }
+          bgmUserPaused = false;
+          appSettings.bgmMode = mode;
+          await saveSettings();
+          if (mode === 'off') {
+            AmbientMusicEngine.stop();
+            showToast('Música de fondo apagada');
+          } else {
+            AmbientMusicEngine.start(mode);
+            showToast(`Música: ${btn.textContent.trim()}`);
+          }
+        });
+      });
+
+      pickBgmAudioBtn.addEventListener('click', () => {
+        bgmAudioInput.value = '';
+        bgmAudioInput.click();
+      });
+
+      bgmAudioInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (file.size > 45000000) return showToast('Usa un archivo de audio menor a 45 MB');
+        try {
+          showToast('Importando canción offline…');
+          customBgmUrl = await FinoDB.saveMediaBlob('bgm_audio', file);
+          appSettings.customBgmName = file.name.replace(/\.[^.]+$/, '');
+          appSettings.bgmMode = 'custom';
+          bgmUserPaused = false;
+          await saveSettings();
+          AmbientMusicEngine.start('custom');
+          showToast(`Reproduciendo: ${appSettings.customBgmName}`);
+        } catch (_) {
+          showToast('No se pudo importar el audio');
+        }
+      });
+
+      bgmVolumeRange.addEventListener('input', () => {
+        appSettings.bgmVolume = Number(bgmVolumeRange.value);
+        bgmVolumeLabel.textContent = `${appSettings.bgmVolume}%`;
+        AmbientMusicEngine.setVolume(appSettings.bgmVolume);
+      });
+      bgmVolumeRange.addEventListener('change', () => {
+        FinoDB.setKV('settings', appSettings);
+      });
+
+      bgmTogglePlayBtn.addEventListener('click', () => {
+        if ((appSettings.bgmMode || 'off') === 'off') return;
+        bgmUserPaused = !bgmUserPaused;
+        applySettingsToDom();
+        if (bgmUserPaused) AmbientMusicEngine.stop();
+        else AmbientMusicEngine.start(appSettings.bgmMode);
+      });
+
+      clearCustomBgmBtn.addEventListener('click', async () => {
+        await FinoDB.deleteMedia('bgm_audio');
+        customBgmUrl = '';
+        appSettings.customBgmName = '';
+        if (appSettings.bgmMode === 'custom') {
+          appSettings.bgmMode = 'off';
+          AmbientMusicEngine.stop();
+        }
+        await saveSettings();
+        showToast('Canción personalizada eliminada');
+      });
 
       document.querySelectorAll('[data-set-theme]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2291,6 +3259,9 @@
       toggleNoShadows.addEventListener('click', () => { appSettings.noShadows = !appSettings.noShadows; saveSettings(); });
       togglePauseVideos.addEventListener('click', () => { appSettings.pauseVideos = !appSettings.pauseVideos; saveSettings(); });
       toggleLimitDom.addEventListener('click', () => { appSettings.limitDom = !appSettings.limitDom; saveSettings(); });
+      toggleSolidSurface.addEventListener('click', () => { appSettings.solidSurface = !appSettings.solidSurface; saveSettings(); });
+      toggleNoFx.addEventListener('click', () => { appSettings.noFx = !appSettings.noFx; saveSettings(); });
+      toggleCompactStickers.addEventListener('click', () => { appSettings.compactStickers = !appSettings.compactStickers; saveSettings(); });
       toggleLiteMedia.addEventListener('click', () => { appSettings.liteMedia = !appSettings.liteMedia; saveSettings(); });
       toggleHidePou.addEventListener('click', () => { appSettings.hidePou = !appSettings.hidePou; saveSettings(); });
 
@@ -2300,9 +3271,12 @@
         appSettings.noShadows = true;
         appSettings.pauseVideos = true;
         appSettings.limitDom = true;
+        appSettings.solidSurface = true;
+        appSettings.noFx = true;
+        appSettings.compactStickers = true;
         appSettings.liteMedia = true;
         saveSettings();
-        showToast('Modo Ultra Gama Baja activado');
+        showToast('Modo Cero Lag (Máximo) activado');
       });
 
       resetPerfPresetBtn.addEventListener('click', () => {
@@ -2311,10 +3285,42 @@
         appSettings.noShadows = false;
         appSettings.pauseVideos = false;
         appSettings.limitDom = false;
+        appSettings.solidSurface = false;
+        appSettings.noFx = false;
+        appSettings.compactStickers = false;
         appSettings.liteMedia = false;
         appSettings.hidePou = false;
         saveSettings();
         showToast('Gráficos normales restaurados');
+      });
+
+      // Credits Modal Handlers
+      function openCreditsModal() { creditsModal.classList.add('open'); }
+      function closeCreditsModal() { creditsModal.classList.remove('open'); }
+      openCreditsEntryBtn.addEventListener('click', openCreditsModal);
+      openCreditsSettingsBtn.addEventListener('click', () => {
+        settingsModal.classList.remove('open');
+        openCreditsModal();
+      });
+      closeCreditsBtn.addEventListener('click', closeCreditsModal);
+      creditsModal.addEventListener('click', (e) => { if (e.target === creditsModal) closeCreditsModal(); });
+      copyCreatorHandleBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText('Pou_Fino_BS');
+          }
+          showToast('Copiado: Pou_Fino_BS');
+        } catch (_) {
+          showToast('TikTok: Pou_Fino_BS');
+        }
+      });
+      openTiktokBtn.addEventListener('click', () => {
+        const tiktokUrl = 'https://www.tiktok.com/@Pou_Fino_BS';
+        if (hasNativeOffline && typeof window.AndroidOffline.openExternalUrl === 'function') {
+          window.AndroidOffline.openExternalUrl(tiktokUrl);
+        } else {
+          window.open(tiktokUrl, '_blank', 'noopener');
+        }
       });
 
       document.querySelectorAll('[data-switch-mode]').forEach(btn => {
@@ -2385,12 +3391,155 @@
         });
       }
 
+      function scheduleProfileSave() {
+        clearTimeout(profileSaveTimer);
+        profileSaveTimer = setTimeout(() => {
+          FinoDB.setKV('profile', myProfile);
+        }, 700);
+      }
+
+      function applyNativeMediaActivity(state) {
+        if (!state || typeof state !== 'object') return;
+        nativeMediaSnapshot = state;
+        const prevTitle = myProfile.music?.title || '';
+        const prevPlaying = Boolean(myProfile.music?.isPlaying);
+
+        if (state.trackTitle) {
+          myProfile.music = {
+            title: String(state.trackTitle),
+            artist: String(state.trackArtist || ''),
+            player: String(state.playerName || 'Lark Player'),
+            isPlaying: Boolean(state.isPlaying),
+            manual: false
+          };
+        } else if (!myProfile.music?.manual) {
+          myProfile.music = {
+            title: '',
+            artist: '',
+            player: state.larkInstalled ? 'Lark Player' : '',
+            isPlaying: false,
+            manual: false
+          };
+        }
+
+        if (prevTitle !== myProfile.music.title || prevPlaying !== myProfile.music.isPlaying) {
+          scheduleProfileSave();
+          broadcastMyProfile(false);
+          publishDirectoryCard();
+          if (profileModal.classList.contains('open') && currentViewedProfile === myProfile) {
+            renderProfileModalView(myProfile, true);
+          }
+        }
+      }
+
+      function refreshNativeActivityFromBridge() {
+        if (!hasNativeOffline || typeof window.AndroidOffline.getMediaActivityState !== 'function') return;
+        try {
+          const raw = window.AndroidOffline.getMediaActivityState();
+          applyNativeMediaActivity(JSON.parse(raw));
+        } catch (_) {}
+      }
+
+      function renderInstalledGameChips() {
+        if (!installedGamesChips) return;
+        installedGamesChips.innerHTML = '';
+        let games = [];
+        if (hasNativeOffline && typeof window.AndroidOffline.getInstalledGames === 'function') {
+          try { games = JSON.parse(window.AndroidOffline.getInstalledGames() || '[]'); } catch (_) {}
+        }
+        games.forEach(g => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-chip' + (myProfile.game?.name === g.name ? ' active' : '');
+          btn.textContent = g.name;
+          btn.addEventListener('click', () => {
+            myProfile.game = { name: g.name, packageName: g.packageName || '' };
+            manualGameInput.value = g.name;
+            FinoDB.setKV('profile', myProfile);
+            renderProfileModalView(myProfile, true);
+            broadcastMyProfile(false);
+            publishDirectoryCard();
+            showToast(`Juego fijado: ${g.name}`);
+          });
+          installedGamesChips.appendChild(btn);
+        });
+      }
+
+      function isFriendId(cid) {
+        return Boolean(cid && friendsList.some(f => f.id === cid));
+      }
+
+      function makeMiniAvatarHtml(profObj, size = 40) {
+        const p = profObj || {};
+        const name = p.name || 'U';
+        const initial = escapeHtml((name.trim()[0] || 'U').toUpperCase());
+        const av = p.avatarData;
+        const inner = av ? `<img src="${av}" alt="${escapeHtml(name)}" />` : initial;
+        const preset = p.framePreset || 'none';
+        let cls = `frame-${escapeHtml(preset)}`;
+        let extraStyle = '';
+        let overlay = '';
+        if (preset === 'custom') {
+          if (p.customFrameImg) {
+            cls = 'frame-none';
+            overlay = `<img class="avatar-frame-overlay-img" src="${p.customFrameImg}" alt="" />`;
+          } else {
+            cls = 'frame-custom-style';
+            extraStyle = `--cf-color:${escapeHtml(p.customFrameColor || '#f5f5f7')};--cf-style:${escapeHtml(p.customFrameStyle || 'solid')};--cf-width:${escapeHtml(p.customFrameWidth || '4px')};`;
+          }
+        } else if (preset === 'crown') {
+          overlay = '<span class="avatar-crown-badge"><svg viewBox="0 0 24 18" width="13" height="10"><path d="M2 15L4 4l5 5 3-7 3 7 5-5 2 11z" fill="#f5f5f7" stroke="#141416" stroke-width="1.6" stroke-linejoin="round"/></svg></span>';
+        }
+        return `<span class="mini-avatar-wrap ${cls}" style="width:${size}px;height:${size}px;${extraStyle}"><span class="mini-avatar-circle" style="border:none;">${inner}</span>${overlay}</span>`;
+      }
+
       function renderProfileModalView(profileObj, isOwn) {
+        currentViewedProfile = profileObj;
         profileModalTitle.textContent = isOwn ? 'Mi Perfil (Offline)' : `Perfil de ${profileObj.name || 'Usuario'}`;
         profileEditorControls.classList.toggle('hidden', !isOwn);
+        profileOwnMusicControls.classList.toggle('hidden', !isOwn);
+        profileOwnGameControls.classList.toggle('hidden', !isOwn);
+
+        const peerCid = String(profileObj.clientId || profileObj.id || '');
+        const showPeerActions = !isOwn && Boolean(peerCid) && !myKnownIds.has(peerCid);
+        profilePeerActions.classList.toggle('hidden', !showPeerActions);
+        if (showPeerActions) {
+          const already = isFriendId(peerCid);
+          profileAddFriendBtn.textContent = already ? 'Ya es tu amigo ✓' : 'Agregar a Amigos';
+          profileAddFriendBtn.classList.toggle('primary', !already);
+        }
 
         profileDisplayName.textContent = profileObj.name || 'Usuario';
         profileDisplayBio.textContent = profileObj.bio || 'Disponible en FinoMessage';
+
+        // Stats
+        const st = profileObj.stats || {};
+        statMessagesVal.textContent = String(st.messages || 0);
+        statStickersVal.textContent = String(st.stickers || 0);
+        statFriendsVal.textContent = String(isOwn ? friendsList.length : (st.friends || 0));
+        statRoomsVal.textContent = String(st.rooms || 0);
+
+        // Music (Lark Player / Media)
+        const m = profileObj.music || {};
+        const hasSong = Boolean(m.title);
+        profileMusicDot.classList.toggle('active', Boolean(hasSong && (m.isPlaying || m.manual)));
+        profileMusicBadge.textContent = hasSong ? (m.player || 'Lark Player') : (isOwn && nativeMediaSnapshot.listenerEnabled ? 'Lark conectado' : 'Sin música');
+        profileMusicTitle.textContent = hasSong ? m.title : 'Nada reproduciéndose';
+        profileMusicArtist.textContent = hasSong
+          ? (m.artist ? `${m.artist} · ${m.isPlaying ? 'Reproduciendo ahora' : 'Pausado / Estado'}` : (m.isPlaying ? 'Reproduciendo ahora' : 'Canción actual'))
+          : (isOwn
+            ? (nativeMediaSnapshot.listenerEnabled
+              ? 'Reproduce música en Lark Player y aparecerá aquí automáticamente.'
+              : 'Pulsa "Vincular Lark Player" para mostrar automáticamente lo que escuchas.')
+            : 'No está escuchando música ahora.');
+
+        // Current Game
+        const g = profileObj.game || {};
+        const hasGame = Boolean(g.name);
+        profileGameDot.classList.toggle('active', hasGame);
+        profileGameName.textContent = hasGame ? g.name : 'Sin juego activo';
+        profileGameSub.textContent = hasGame ? 'Jugando / Juego favorito en su perfil' : 'Sin juego seleccionado.';
+        launchProfileGameBtn.classList.toggle('hidden', !(isOwn && g.packageName && hasNativeOffline));
 
         // Banner (Preset, Foto/GIF, or Video)
         profileBannerPreview.className = 'profile-banner-area';
@@ -2450,15 +3599,36 @@
           document.querySelectorAll('[data-cf-color]').forEach(d => d.classList.toggle('active', d.dataset.cfColor === profileObj.customFrameColor));
           document.querySelectorAll('[data-cf-style]').forEach(b => b.classList.toggle('active', b.dataset.cfStyle === profileObj.customFrameStyle));
           document.querySelectorAll('[data-cf-width]').forEach(b => b.classList.toggle('active', b.dataset.cfWidth === profileObj.customFrameWidth));
+          renderInstalledGameChips();
         }
       }
 
       function openMyProfileModal() {
+        refreshNativeActivityFromBridge();
         profileNameInput.value = myProfile.name || '';
         profileBioInput.value = myProfile.bio || '';
+        manualSongInput.value = myProfile.music?.manual ? (myProfile.music.title || '') : '';
+        manualGameInput.value = myProfile.game?.name || '';
         toggleAnimAvatarBtn.textContent = `Pulso Animado: ${myProfile.avatarPulse ? 'On' : 'Off'}`;
         toggleAnimAvatarBtn.classList.toggle('active', myProfile.avatarPulse);
         renderProfileModalView(myProfile, true);
+        profileModal.classList.add('open');
+      }
+
+      function openPeerProfileModal(rawProfile) {
+        if (!rawProfile) return;
+        const cid = String(rawProfile.clientId || rawProfile.id || '');
+        const merged = {
+          ...(cid ? peerProfiles.get(cid) : null),
+          ...(cid ? directoryPeers.get(cid) : null),
+          ...rawProfile,
+          clientId: cid
+        };
+        if (cid && myKnownIds.has(cid)) {
+          openMyProfileModal();
+          return;
+        }
+        renderProfileModalView(merged, false);
         profileModal.classList.add('open');
       }
 
@@ -2625,36 +3795,151 @@
         renderMiniAvatars();
         renderProfileModalView(myProfile, true);
         broadcastMyProfile();
+        publishDirectoryCard();
         profileModal.classList.remove('open');
         showToast('Perfil guardado offline');
       });
 
-      function broadcastMyProfile() {
-        const compactAvatar = (myProfile.avatarData && myProfile.avatarData.length < 75000) ? myProfile.avatarData : '';
-        const compactBanner = (myProfile.bannerData && myProfile.bannerData.length < 120000) ? myProfile.bannerData : '';
-        const compactFrameImg = (myProfile.customFrameImg && myProfile.customFrameImg.length < 36000) ? myProfile.customFrameImg : '';
+      // Lark Player & Game Activity Listeners
+      linkLarkPlayerBtn.addEventListener('click', () => {
+        if (hasNativeOffline && typeof window.AndroidOffline.openNotificationAccessSettings === 'function') {
+          window.AndroidOffline.openNotificationAccessSettings();
+          showToast('Activa FinoMessage para detectar Lark Player en vivo');
+        } else {
+          showToast('Disponible en la app Android');
+        }
+      });
+
+      openLarkPlayerBtn.addEventListener('click', () => {
+        if (hasNativeOffline && typeof window.AndroidOffline.openLarkPlayer === 'function') {
+          const ok = window.AndroidOffline.openLarkPlayer();
+          if (!ok) showToast('Instala Lark Player para abrirlo directamente');
+        } else {
+          showToast('Solo en Android');
+        }
+      });
+
+      setManualSongBtn.addEventListener('click', () => {
+        const song = manualSongInput.value.trim();
+        if (!song) return showToast('Escribe el nombre de una canción');
+        myProfile.music = { title: song, artist: 'Lark Player / Estado', player: 'Lark Player', isPlaying: true, manual: true };
+        FinoDB.setKV('profile', myProfile);
+        renderProfileModalView(myProfile, true);
+        broadcastMyProfile(false);
+        publishDirectoryCard();
+        showToast('Canción actualizada en tu perfil');
+      });
+
+      clearMusicStatusBtn.addEventListener('click', () => {
+        manualSongInput.value = '';
+        myProfile.music = { title: '', artist: '', player: '', isPlaying: false, manual: false };
+        FinoDB.setKV('profile', myProfile);
+        renderProfileModalView(myProfile, true);
+        broadcastMyProfile(false);
+        publishDirectoryCard();
+        refreshNativeActivityFromBridge();
+      });
+
+      setManualGameBtn.addEventListener('click', () => {
+        const gname = manualGameInput.value.trim();
+        if (!gname) return showToast('Escribe el nombre del juego');
+        myProfile.game = { name: gname, packageName: '' };
+        FinoDB.setKV('profile', myProfile);
+        renderProfileModalView(myProfile, true);
+        broadcastMyProfile(false);
+        publishDirectoryCard();
+        showToast(`Mostrando: ${gname}`);
+      });
+
+      clearGameStatusBtn.addEventListener('click', () => {
+        manualGameInput.value = '';
+        myProfile.game = { name: '', packageName: '' };
+        FinoDB.setKV('profile', myProfile);
+        renderProfileModalView(myProfile, true);
+        broadcastMyProfile(false);
+        publishDirectoryCard();
+      });
+
+      launchProfileGameBtn.addEventListener('click', () => {
+        const pkg = myProfile.game?.packageName;
+        if (pkg && hasNativeOffline && typeof window.AndroidOffline.launchPackage === 'function') {
+          if (!window.AndroidOffline.launchPackage(pkg)) showToast('No se pudo abrir el juego');
+        }
+      });
+
+      profileAddFriendBtn.addEventListener('click', async () => {
+        if (!currentViewedProfile) return;
+        const cid = String(currentViewedProfile.clientId || currentViewedProfile.id || '');
+        if (!cid) return;
+        if (isFriendId(cid)) {
+          await removeFriendById(cid);
+          renderProfileModalView(currentViewedProfile, false);
+        } else {
+          await addOrUpdateFriend(currentViewedProfile, true);
+          renderProfileModalView(currentViewedProfile, false);
+        }
+      });
+
+      profileDirectChatBtn.addEventListener('click', () => {
+        if (!currentViewedProfile) return;
+        const cid = String(currentViewedProfile.clientId || currentViewedProfile.id || '');
+        if (!cid) return;
+        openDirectChatWithPeer(cid, currentViewedProfile.name || 'Amigo');
+      });
+
+      profileCopyIdBtn.addEventListener('click', async () => {
+        const cid = String(currentViewedProfile?.clientId || currentViewedProfile?.id || '');
+        if (!cid) return;
+        try { if (navigator.clipboard) await navigator.clipboard.writeText(cid); } catch (_) {}
+        showToast(`ID copiado: ${cid}`);
+      });
+
+      function broadcastMyProfile(includeMedia = true) {
+        const compactAvatar = (includeMedia && myProfile.avatarData && myProfile.avatarData.length < 75000) ? myProfile.avatarData : '';
+        const compactBanner = (includeMedia && myProfile.bannerData && myProfile.bannerData.length < 120000) ? myProfile.bannerData : '';
+        const compactFrameImg = (includeMedia && myProfile.customFrameImg && myProfile.customFrameImg.length < 36000) ? myProfile.customFrameImg : '';
+        const statsSnap = {
+          messages: myProfile.stats?.messages || 0,
+          stickers: myProfile.stats?.stickers || 0,
+          friends: friendsList.length,
+          rooms: myProfile.stats?.rooms || 0
+        };
+        const musicSnap = {
+          title: myProfile.music?.title || '',
+          artist: myProfile.music?.artist || '',
+          player: myProfile.music?.player || '',
+          isPlaying: Boolean(myProfile.music?.isPlaying)
+        };
+        const gameSnap = {
+          name: myProfile.game?.name || '',
+          packageName: myProfile.game?.packageName || ''
+        };
         const profPayload = {
           kind: 'profile',
           room: currentRoom,
           clientId: CLIENT_ID,
           name: currentUser || myProfile.name,
           bio: myProfile.bio,
-          avatarData: compactAvatar,
           avatarPulse: myProfile.avatarPulse,
           bannerMode: myProfile.bannerMode,
-          bannerData: compactBanner,
           framePreset: myProfile.framePreset,
           customFrameColor: myProfile.customFrameColor,
           customFrameStyle: myProfile.customFrameStyle,
           customFrameWidth: myProfile.customFrameWidth,
-          customFrameImg: compactFrameImg,
+          music: musicSnap,
+          game: gameSnap,
+          stats: statsSnap,
           peerId: myPeerId,
           online: true,
           ts: Date.now()
         };
+        if (compactAvatar) profPayload.avatarData = compactAvatar;
+        if (compactBanner) profPayload.bannerData = compactBanner;
+        if (compactFrameImg) profPayload.customFrameImg = compactFrameImg;
+
         if (selectedTransport === 'internet') {
           publishGlobalPresence(profPayload);
-          if (gun && roomPresenceRef) {
+          if (gun && roomPresenceRef && includeMedia) {
             roomPresenceRef.get(CLIENT_ID).put({
               clientId: CLIENT_ID,
               name: currentUser,
@@ -2667,6 +3952,9 @@
               customFrameColor: myProfile.customFrameColor,
               customFrameStyle: myProfile.customFrameStyle,
               customFrameWidth: myProfile.customFrameWidth,
+              musicJson: JSON.stringify(musicSnap),
+              gameJson: JSON.stringify(gameSnap),
+              statsJson: JSON.stringify(statsSnap),
               online: true,
               ts: Date.now()
             });
@@ -2675,6 +3963,429 @@
           window.AndroidOffline.sendFrame(JSON.stringify(profPayload));
         }
       }
+
+      // ---------- SOCIAL HUB: ROOM MEMBERS, DIRECTORY SEARCH, FRIENDS & GROUPS ----------
+      function updateSocialBadges() {
+        const count = friendsList.length + groupsList.length;
+        entrySocialBadge.textContent = String(count);
+        entrySocialBadge.classList.toggle('hidden', count === 0);
+      }
+
+      async function addOrUpdateFriend(profObj, notifyRemote = false) {
+        const cid = String(profObj.clientId || profObj.id || '').trim();
+        if (!cid || myKnownIds.has(cid)) return showToast('No puedes agregarte a ti mismo');
+        const entry = {
+          id: cid,
+          clientId: cid,
+          name: profObj.name || 'Amigo',
+          bio: profObj.bio || 'Disponible en FinoMessage',
+          avatarData: (profObj.avatarData && profObj.avatarData.length < 75000) ? profObj.avatarData : '',
+          framePreset: profObj.framePreset || 'none',
+          customFrameColor: profObj.customFrameColor || '#f5f5f7',
+          customFrameStyle: profObj.customFrameStyle || 'solid',
+          customFrameWidth: profObj.customFrameWidth || '4px',
+          music: profObj.music || { title: '', artist: '', player: '', isPlaying: false },
+          game: profObj.game || { name: '', packageName: '' },
+          stats: profObj.stats || { messages: 0, stickers: 0, friends: 0, rooms: 0 },
+          addedAt: Date.now()
+        };
+        const idx = friendsList.findIndex(f => f.id === cid);
+        if (idx >= 0) friendsList[idx] = { ...friendsList[idx], ...entry };
+        else friendsList.unshift(entry);
+        await FinoDB.setKV('friends', friendsList);
+        updateSocialBadges();
+        if (notifyRemote) {
+          sendDirectInboxPacket(cid, {
+            kind: 'friend_ping',
+            fromId: CLIENT_ID,
+            fromName: currentUser || myProfile.name || 'Alguien',
+            profile: {
+              clientId: CLIENT_ID,
+              name: currentUser || myProfile.name,
+              bio: myProfile.bio,
+              avatarData: (myProfile.avatarData && myProfile.avatarData.length < 38000) ? myProfile.avatarData : '',
+              framePreset: myProfile.framePreset,
+              music: myProfile.music,
+              game: myProfile.game,
+              stats: { messages: myProfile.stats?.messages || 0, stickers: myProfile.stats?.stickers || 0, friends: friendsList.length, rooms: myProfile.stats?.rooms || 0 }
+            },
+            ts: Date.now()
+          });
+          showToast(`${entry.name} agregado a tus amigos`);
+        }
+        renderFriendsList();
+        renderGroupFriendPicker();
+        if (roomMembersModal.classList.contains('open')) renderRoomMembersList();
+        if (socialHubModal.classList.contains('open')) renderSocialSearchList();
+      }
+
+      async function removeFriendById(cid) {
+        friendsList = friendsList.filter(f => f.id !== cid);
+        await FinoDB.setKV('friends', friendsList);
+        updateSocialBadges();
+        renderFriendsList();
+        renderGroupFriendPicker();
+        if (roomMembersModal.classList.contains('open')) renderRoomMembersList();
+        if (socialHubModal.classList.contains('open')) renderSocialSearchList();
+        showToast('Amigo eliminado');
+      }
+
+      function computeDmRoomCode(peerId) {
+        const pair = [CLIENT_ID, peerId].map(s => s.replace(/[^a-z0-9]/gi, '').slice(-8)).sort();
+        return sanitizeRoom(`dm_${pair[0]}_${pair[1]}`);
+      }
+
+      function openDirectChatWithPeer(peerCid, peerName) {
+        const room = computeDmRoomCode(peerCid);
+        const myName = (usernameInput.value || myProfile.name || 'Usuario').trim();
+        sendDirectInboxPacket(peerCid, {
+          kind: 'dm_invite',
+          roomCode: room,
+          fromId: CLIENT_ID,
+          fromName: myName,
+          ts: Date.now()
+        });
+        selectTransportMode('internet');
+        localStorage.setItem(STORAGE_NAME, myName);
+        localStorage.setItem(STORAGE_ROOM, room);
+        usernameInput.value = myName;
+        roomInput.value = room;
+        profileModal.classList.remove('open');
+        socialHubModal.classList.remove('open');
+        roomMembersModal.classList.remove('open');
+        if (chatScreen.classList.contains('active')) leaveRoom();
+        enterRoom(myName, room);
+        showToast(`Sala privada con ${peerName}`);
+      }
+
+      function joinGroupRoom(groupObj) {
+        const myName = (usernameInput.value || myProfile.name || 'Usuario').trim();
+        selectTransportMode('internet');
+        localStorage.setItem(STORAGE_NAME, myName);
+        localStorage.setItem(STORAGE_ROOM, groupObj.roomCode);
+        usernameInput.value = myName;
+        roomInput.value = groupObj.roomCode;
+        socialHubModal.classList.remove('open');
+        roomMembersModal.classList.remove('open');
+        if (chatScreen.classList.contains('active')) leaveRoom();
+        enterRoom(myName, groupObj.roomCode);
+        showToast(`Entrando al grupo ${groupObj.name}`);
+      }
+
+      function renderRoomMembersList() {
+        if (!roomMembersList) return;
+        roomMembersList.innerHTML = '';
+        const collected = new Map();
+        collected.set(CLIENT_ID, {
+          ...myProfile,
+          clientId: CLIENT_ID,
+          name: currentUser || myProfile.name,
+          isMe: true,
+          stats: { ...myProfile.stats, friends: friendsList.length }
+        });
+        roomPeers.forEach((p, pid) => {
+          const cached = peerProfiles.get(pid) || {};
+          collected.set(pid, { ...cached, ...p, clientId: pid });
+        });
+        knownMessages.forEach(m => {
+          const sid = String(m.senderId || '');
+          if (sid && !myKnownIds.has(sid) && !collected.has(sid)) {
+            const cached = peerProfiles.get(sid) || {};
+            collected.set(sid, { name: m.senderName || 'Participante', bio: 'En esta sala', ...cached, clientId: sid });
+          }
+        });
+
+        roomMembersSubtitle.textContent = `${collected.size} persona(s) en #${currentRoom}. Toca a alguien para ver su música, juegos y estadísticas.`;
+
+        collected.forEach((person) => {
+          const card = document.createElement('div');
+          card.className = 'person-card';
+          const actParts = [];
+          if (person.music?.title) actParts.push(`🎵 ${person.music.title}`);
+          if (person.game?.name) actParts.push(`🎮 ${person.game.name}`);
+          const actText = actParts.join(' · ') || (person.bio || 'Sin actividad reciente');
+
+          const left = document.createElement('div');
+          left.className = 'person-card-left';
+          left.innerHTML = `${makeMiniAvatarHtml(person, 42)}<div class="person-card-info"><div class="person-card-name">${escapeHtml(person.name || 'Usuario')}${person.isMe ? ' <span class="mini-pill-btn" style="height:20px;font-size:0.62rem;padding:0 6px;">Tú</span>' : ''}</div><div class="person-card-sub">${escapeHtml(actText)}</div></div>`;
+          left.addEventListener('click', () => {
+            roomMembersModal.classList.remove('open');
+            if (person.isMe) openMyProfileModal();
+            else openPeerProfileModal(person);
+          });
+
+          const actions = document.createElement('div');
+          actions.className = 'person-card-actions';
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.className = 'mini-pill-btn';
+          viewBtn.textContent = 'Perfil';
+          viewBtn.addEventListener('click', () => {
+            roomMembersModal.classList.remove('open');
+            if (person.isMe) openMyProfileModal();
+            else openPeerProfileModal(person);
+          });
+          actions.appendChild(viewBtn);
+
+          if (!person.isMe) {
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            const already = isFriendId(person.clientId);
+            addBtn.className = 'mini-pill-btn' + (already ? '' : ' primary');
+            addBtn.textContent = already ? 'Amigo ✓' : '+ Amigo';
+            addBtn.addEventListener('click', async () => {
+              if (already) await removeFriendById(person.clientId);
+              else await addOrUpdateFriend(person, true);
+            });
+            actions.appendChild(addBtn);
+          }
+
+          card.appendChild(left);
+          card.appendChild(actions);
+          roomMembersList.appendChild(card);
+        });
+      }
+
+      function renderSocialSearchList() {
+        if (!socialSearchList) return;
+        socialSearchList.innerHTML = '';
+        const q = (socialSearchInput.value || '').trim().toLowerCase();
+        const combined = new Map();
+        directoryPeers.forEach((p, id) => { if (!myKnownIds.has(id)) combined.set(id, { ...p, clientId: id, isOnlineDir: true }); });
+        peerProfiles.forEach((p, id) => { if (!myKnownIds.has(id)) combined.set(id, { ...(combined.get(id) || {}), ...p, clientId: id }); });
+
+        const list = Array.from(combined.values()).filter(p => {
+          if (!q) return true;
+          const hay = `${p.name || ''} ${p.clientId || ''} ${p.bio || ''} ${p.music?.title || ''} ${p.game?.name || ''}`.toLowerCase();
+          return hay.includes(q);
+        }).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+
+        if (!list.length) {
+          socialSearchList.innerHTML = `<div class="offline-status-box">${q ? 'No se encontraron personas con ese filtro.' : 'Aún no hay otros usuarios visibles en el directorio global. Comparte tu ID arriba o entra a la misma sala.'}</div>`;
+          return;
+        }
+
+        list.forEach(person => {
+          const card = document.createElement('div');
+          card.className = 'person-card';
+          const act = [
+            person.music?.title ? `🎵 ${person.music.title}` : '',
+            person.game?.name ? `🎮 ${person.game.name}` : ''
+          ].filter(Boolean).join(' · ') || (person.bio || 'Usuario de FinoMessage');
+
+          const left = document.createElement('div');
+          left.className = 'person-card-left';
+          left.innerHTML = `${makeMiniAvatarHtml(person, 42)}<div class="person-card-info"><div class="person-card-name">${escapeHtml(person.name || 'Usuario')}</div><div class="person-card-sub">${escapeHtml(act)}</div><div class="person-card-activity">ID: ${escapeHtml(person.clientId)}</div></div>`;
+          left.addEventListener('click', () => openPeerProfileModal(person));
+
+          const actions = document.createElement('div');
+          actions.className = 'person-card-actions';
+          const already = isFriendId(person.clientId);
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'mini-pill-btn' + (already ? '' : ' primary');
+          addBtn.textContent = already ? 'Amigo ✓' : '+ Amigo';
+          addBtn.addEventListener('click', async () => {
+            if (already) await removeFriendById(person.clientId);
+            else await addOrUpdateFriend(person, true);
+          });
+          actions.appendChild(addBtn);
+
+          card.appendChild(left);
+          card.appendChild(actions);
+          socialSearchList.appendChild(card);
+        });
+      }
+
+      function renderFriendsList() {
+        if (!friendsListContainer) return;
+        friendsListContainer.innerHTML = '';
+        if (!friendsList.length) {
+          friendsListContainer.innerHTML = '<div class="offline-status-box">Aún no tienes amigos guardados. Busca personas en la pestaña "Buscar" o desde una sala.</div>';
+          return;
+        }
+        friendsList.forEach(friend => {
+          const live = directoryPeers.get(friend.id) || peerProfiles.get(friend.id);
+          const merged = live ? { ...friend, ...live, id: friend.id, clientId: friend.id } : friend;
+          const act = [
+            merged.music?.title ? `🎵 ${merged.music.title}` : '',
+            merged.game?.name ? `🎮 ${merged.game.name}` : ''
+          ].filter(Boolean).join(' · ') || (merged.bio || 'Amigo de FinoMessage');
+
+          const card = document.createElement('div');
+          card.className = 'person-card';
+          const left = document.createElement('div');
+          left.className = 'person-card-left';
+          left.innerHTML = `${makeMiniAvatarHtml(merged, 42)}<div class="person-card-info"><div class="person-card-name">${escapeHtml(merged.name || 'Amigo')}</div><div class="person-card-sub">${escapeHtml(act)}</div></div>`;
+          left.addEventListener('click', () => openPeerProfileModal(merged));
+
+          const actions = document.createElement('div');
+          actions.className = 'person-card-actions';
+          const chatBtn = document.createElement('button');
+          chatBtn.type = 'button';
+          chatBtn.className = 'mini-pill-btn primary';
+          chatBtn.textContent = 'Chat';
+          chatBtn.addEventListener('click', () => openDirectChatWithPeer(friend.id, merged.name || 'Amigo'));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-pill-btn';
+          delBtn.textContent = '×';
+          delBtn.setAttribute('aria-label', 'Eliminar amigo');
+          delBtn.addEventListener('click', () => removeFriendById(friend.id));
+
+          actions.appendChild(chatBtn);
+          actions.appendChild(delBtn);
+          card.appendChild(left);
+          card.appendChild(actions);
+          friendsListContainer.appendChild(card);
+        });
+      }
+
+      function renderGroupFriendPicker() {
+        if (!groupFriendPicker) return;
+        groupFriendPicker.innerHTML = '';
+        if (!friendsList.length) {
+          groupFriendPicker.innerHTML = '<span class="activity-sub-text">Agrega amigos primero para invitarlos, o crea el grupo y comparte su código.</span>';
+          return;
+        }
+        friendsList.forEach(f => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          const sel = selectedGroupMemberIds.has(f.id);
+          chip.className = 'mini-chip' + (sel ? ' active' : '');
+          chip.textContent = f.name || f.id;
+          chip.addEventListener('click', () => {
+            if (selectedGroupMemberIds.has(f.id)) selectedGroupMemberIds.delete(f.id);
+            else selectedGroupMemberIds.add(f.id);
+            renderGroupFriendPicker();
+          });
+          groupFriendPicker.appendChild(chip);
+        });
+      }
+
+      function renderGroupsList() {
+        if (!groupsListContainer) return;
+        groupsListContainer.innerHTML = '';
+        if (!groupsList.length) {
+          groupsListContainer.innerHTML = '<div class="offline-status-box">No tienes grupos todavía. Crea uno arriba y envía invitación directa a tus amigos.</div>';
+          return;
+        }
+        groupsList.forEach(grp => {
+          const card = document.createElement('div');
+          card.className = 'person-card';
+          const memberCount = Array.isArray(grp.members) ? grp.members.length : 1;
+          const left = document.createElement('div');
+          left.className = 'person-card-left';
+          left.innerHTML = `<div class="person-card-info"><div class="person-card-name">${escapeHtml(grp.name)}</div><div class="person-card-sub">Sala: #${escapeHtml(grp.roomCode)} · ${memberCount} miembro(s)</div></div>`;
+          left.addEventListener('click', () => joinGroupRoom(grp));
+
+          const actions = document.createElement('div');
+          actions.className = 'person-card-actions';
+          const joinBtn = document.createElement('button');
+          joinBtn.type = 'button';
+          joinBtn.className = 'mini-pill-btn primary';
+          joinBtn.textContent = 'Entrar';
+          joinBtn.addEventListener('click', () => joinGroupRoom(grp));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-pill-btn';
+          delBtn.textContent = '×';
+          delBtn.addEventListener('click', async () => {
+            groupsList = groupsList.filter(g => g.id !== grp.id);
+            await FinoDB.setKV('groups', groupsList);
+            updateSocialBadges();
+            renderGroupsList();
+          });
+
+          actions.appendChild(joinBtn);
+          actions.appendChild(delBtn);
+          card.appendChild(left);
+          card.appendChild(actions);
+          groupsListContainer.appendChild(card);
+        });
+      }
+
+      function switchSocialTab(tab) {
+        activeSocialTab = tab;
+        document.querySelectorAll('[data-social-tab]').forEach(b => b.classList.toggle('active', b.dataset.socialTab === tab));
+        socialSearchTab.classList.toggle('hidden', tab !== 'search');
+        socialFriendsTab.classList.toggle('hidden', tab !== 'friends');
+        socialGroupsTab.classList.toggle('hidden', tab !== 'groups');
+        if (tab === 'search') renderSocialSearchList();
+        if (tab === 'friends') renderFriendsList();
+        if (tab === 'groups') { renderGroupFriendPicker(); renderGroupsList(); }
+      }
+
+      function openSocialHubModal(defaultTab = 'search') {
+        myFriendIdText.textContent = CLIENT_ID;
+        switchSocialTab(defaultTab);
+        socialHubModal.classList.add('open');
+        ensureDirectoryMqtt();
+      }
+
+      openSocialEntryBtn.addEventListener('click', () => openSocialHubModal('search'));
+      openSocialSettingsBtn.addEventListener('click', () => { settingsModal.classList.remove('open'); openSocialHubModal('search'); });
+      roomMembersBtn.addEventListener('click', () => { renderRoomMembersList(); roomMembersModal.classList.add('open'); });
+      roomToSocialBtn.addEventListener('click', () => { roomMembersModal.classList.remove('open'); openSocialHubModal('search'); });
+      closeRoomMembersBtn.addEventListener('click', () => roomMembersModal.classList.remove('open'));
+      roomMembersModal.addEventListener('click', (e) => { if (e.target === roomMembersModal) roomMembersModal.classList.remove('open'); });
+
+      closeSocialHubBtn.addEventListener('click', () => socialHubModal.classList.remove('open'));
+      socialHubModal.addEventListener('click', (e) => { if (e.target === socialHubModal) socialHubModal.classList.remove('open'); });
+      document.querySelectorAll('[data-social-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchSocialTab(btn.dataset.socialTab));
+      });
+      socialSearchInput.addEventListener('input', renderSocialSearchList);
+      refreshDirectoryBtn.addEventListener('click', () => {
+        ensureDirectoryMqtt(true);
+        publishDirectoryCard();
+        renderSocialSearchList();
+        showToast('Directorio actualizado');
+      });
+      copyMyFriendIdBtn.addEventListener('click', async () => {
+        try { if (navigator.clipboard) await navigator.clipboard.writeText(CLIENT_ID); } catch (_) {}
+        showToast('Tu ID fue copiado');
+      });
+      addByCodeBtn.addEventListener('click', async () => {
+        const rawId = addByCodeInput.value.trim();
+        if (!rawId) return showToast('Pega el ID de tu amigo');
+        if (myKnownIds.has(rawId)) return showToast('Ese es tu propio ID');
+        const found = directoryPeers.get(rawId) || peerProfiles.get(rawId) || { clientId: rawId, name: `Usuario ${rawId.slice(-4)}`, bio: 'Agregado por ID' };
+        await addOrUpdateFriend(found, true);
+        addByCodeInput.value = '';
+        switchSocialTab('friends');
+      });
+      createGroupBtn.addEventListener('click', async () => {
+        const gName = newGroupNameInput.value.trim();
+        if (!gName) return showToast('Escribe un nombre para el grupo');
+        const slug = gName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'grupo';
+        const roomCode = sanitizeRoom(`grp_${slug}_${Math.random().toString(36).slice(2, 6)}`);
+        const invited = friendsList.filter(f => selectedGroupMemberIds.has(f.id)).map(f => ({ id: f.id, name: f.name }));
+        const members = [{ id: CLIENT_ID, name: currentUser || myProfile.name || 'Yo' }, ...invited];
+        const grp = { id: `g_${Date.now()}`, name: gName, roomCode, members, createdAt: Date.now() };
+        groupsList.unshift(grp);
+        await FinoDB.setKV('groups', groupsList);
+        updateSocialBadges();
+        invited.forEach(m => {
+          sendDirectInboxPacket(m.id, {
+            kind: 'group_invite',
+            groupId: grp.id,
+            groupName: grp.name,
+            roomCode: grp.roomCode,
+            members,
+            fromId: CLIENT_ID,
+            fromName: currentUser || myProfile.name || 'Un amigo',
+            ts: Date.now()
+          });
+        });
+        newGroupNameInput.value = '';
+        selectedGroupMemberIds.clear();
+        renderGroupFriendPicker();
+        renderGroupsList();
+        showToast(invited.length ? `Grupo "${gName}" creado e invitaciones enviadas` : `Grupo "${gName}" creado`);
+      });
 
       // ---------- WHATSAPP-STYLE STICKER STUDIO & TRAY ----------
       let studioSourceImg = null;
@@ -3056,9 +4767,33 @@
         sendChatPayload({ sticker: stickerSrc });
       }
 
-      // ---------- INTERACTIVE POU ASSISTANT ----------
+      // ---------- INTERACTIVE POU ASSISTANT + HUMOR NEGRO ----------
+      const POU_DARK_JOKES = [
+        'Se fue la luz otra vez... tranquilo, al menos tus mensajes aquí siguen vivos, no como mi batería al 1%.',
+        'El doctor me dijo que me quedan 3 meses de vida. Le pregunté si podía pagarle en cuotas y me dio 6 meses más.',
+        '¿Cuál es la diferencia entre tu Wi-Fi y un fantasma? El fantasma al menos aparece de vez en cuando.',
+        'Mi abuelo tenía el corazón de un león... y una prohibición permanente de volver al zoológico.',
+        'La vida es como una caja de chocolates: dura mucho menos si eres diabético y la comes a escondidas.',
+        'Dicen que el dinero no da la felicidad, pero prefiero llorar en un aire acondicionado cuando hay apagón.',
+        '¿Por qué los cementerios tienen rejas? Porque la gente se muere por entrar.',
+        'Hoy me levanté con ganas de trabajar... así que me volví a acostar hasta que se me pasara el susto.',
+        'Mi ex me dijo que nunca encontraría a nadie como ella. Ojalá tenga razón, no quiero repetir la experiencia.',
+        'Me dijeron "persigue tus sueños", así que apagué el despertador y seguí durmiendo.',
+        'En mi casa siempre jugamos a las escondidas cuando se va la luz: el que pise un mueble pierde un dedo del pie.',
+        'Doctor, ¿voy a vivir hasta los 90? — Depende, ¿fuma o toma? — No. — Entonces ¿para qué quiere vivir tanto?',
+        'La paciencia es una virtud, excepto cuando esperas que vuelva la luz teniendo 2% de pila.',
+        'No es que sea pesimista, es que soy optimista con demasiada experiencia en lunes.'
+      ];
+      let lastJokeIdx = -1;
       let pouMouthInterval = null;
       let pouMouthStopTimer = null;
+
+      function getNextDarkJoke() {
+        let idx = Math.floor(Math.random() * POU_DARK_JOKES.length);
+        if (idx === lastJokeIdx) idx = (idx + 1) % POU_DARK_JOKES.length;
+        lastJokeIdx = idx;
+        return POU_DARK_JOKES[idx];
+      }
 
       function animatePouMouth(durationMs = 1500) {
         if (appSettings.noAnim) return;
@@ -3080,12 +4815,18 @@
         }, durationMs);
       }
 
-      function pouSay(text, duration = 3800) {
-        pouSpeechBubble.textContent = text;
+      function pouSay(text, duration = 3800, showGuideBtn = false) {
+        pouSpeechText.textContent = text;
+        pouSpeechGuideBtn.classList.toggle('hidden', !showGuideBtn);
         pouSpeechBubble.classList.add('visible');
-        animatePouMouth(Math.min(2000, Math.max(1000, text.length * 34)));
+        animatePouMouth(Math.min(2200, Math.max(900, text.length * 26)));
         clearTimeout(pouTipTimer);
         pouTipTimer = setTimeout(() => pouSpeechBubble.classList.remove('visible'), duration);
+      }
+
+      function pouTellDarkJokeInBubble() {
+        const joke = getNextDarkJoke();
+        pouSay(joke, 7500, true);
       }
 
       function openPouGuide() {
@@ -3097,22 +4838,33 @@
         animatePouMouth(1200);
       }
 
+      pouSpeechGuideBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPouGuide();
+      });
       closePouGuideBtn.addEventListener('click', () => pouGuideModal.classList.remove('open'));
       pouGuideModal.addEventListener('click', (e) => { if (e.target === pouGuideModal) pouGuideModal.classList.remove('open'); });
       pouModalAvatar.addEventListener('click', () => {
-        pouMoodTitle.textContent = 'Pou a tu servicio';
-        pouContextAdvice.textContent = 'Puedes crear stickers, cambiar tu banner animado o activar el modo gama baja.';
-        animatePouMouth(1400);
+        pouMoodTitle.textContent = 'Humor negro de Pou';
+        pouAnswerBox.classList.remove('hidden');
+        pouAnswerBox.textContent = getNextDarkJoke();
+        animatePouMouth(1600);
+      });
+      pouDarkJokeBtn.addEventListener('click', () => {
+        pouMoodTitle.textContent = 'Humor negro de Pou';
+        pouAnswerBox.classList.remove('hidden');
+        pouAnswerBox.textContent = getNextDarkJoke();
+        animatePouMouth(1600);
       });
 
       document.querySelectorAll('[data-topic]').forEach(btn => {
         btn.addEventListener('click', () => {
           const t = btn.dataset.topic;
           pouAnswerBox.classList.remove('hidden');
-          animatePouMouth(1500);
+          animatePouMouth(1400);
           if (t === 'rooms') pouAnswerBox.textContent = 'Elige Online, Bluetooth o Zona Wi-Fi, pon tu nombre y un código como "sala123".';
           else if (t === 'stickers') pouAnswerBox.textContent = 'En el chat toca el ícono de carita para abrir Stickers y pulsa "+ Crear Sticker". Tu perfil (banner y foto) funciona sin internet.';
-          else if (t === 'perf') pouAnswerBox.textContent = 'Abre Configuración (engranaje) y pulsa "Activar Todo" en Ajustes Gráficos para celular gama baja.';
+          else if (t === 'perf') pouAnswerBox.textContent = 'Abre Configuración (engranaje) y pulsa "Ultra Rápido" en Ajustes Gráficos para eliminar todo el lag.';
         });
       });
 
@@ -3125,13 +4877,11 @@
         openOfflineModal();
       });
 
-      // Draggable + Tappable Pou FAB
-      let dragStartX = 0, dragStartY = 0, fabStartRight = 14, fabStartBottom = 82, isDraggingPou = false;
+      // GPU-accelerated Draggable + Tappable Pou FAB (zero layout reflow)
+      let dragStartX = 0, dragStartY = 0, pouOffsetX = 0, pouOffsetY = 0, dragBaseX = 0, dragBaseY = 0, isDraggingPou = false;
       pouOrbBtn.addEventListener('pointerdown', (e) => {
         isDraggingPou = false; dragStartX = e.clientX; dragStartY = e.clientY;
-        const rect = pouFabDock.getBoundingClientRect();
-        fabStartRight = window.innerWidth - rect.right;
-        fabStartBottom = window.innerHeight - rect.bottom;
+        dragBaseX = pouOffsetX; dragBaseY = pouOffsetY;
         pouOrbBtn.setPointerCapture(e.pointerId);
       });
       pouOrbBtn.addEventListener('pointermove', (e) => {
@@ -3139,13 +4889,14 @@
         const dx = e.clientX - dragStartX, dy = e.clientY - dragStartY;
         if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
           isDraggingPou = true;
-          pouFabDock.style.right = `${Math.max(8, Math.min(window.innerWidth - 74, fabStartRight - dx))}px`;
-          pouFabDock.style.bottom = `${Math.max(16, Math.min(window.innerHeight - 96, fabStartBottom - dy))}px`;
+          pouOffsetX = Math.max(-(window.innerWidth - 88), Math.min(8, dragBaseX + dx));
+          pouOffsetY = Math.max(-(window.innerHeight - 150), Math.min(56, dragBaseY + dy));
+          pouFabDock.style.transform = `translate3d(${pouOffsetX}px, ${pouOffsetY}px, 0)`;
         }
       });
       pouOrbBtn.addEventListener('pointerup', (e) => {
         if (pouOrbBtn.hasPointerCapture(e.pointerId)) pouOrbBtn.releasePointerCapture(e.pointerId);
-        if (!isDraggingPou) openPouGuide();
+        if (!isDraggingPou) pouTellDarkJokeInBubble();
       });
 
       // ---------- TUTORIAL ----------
@@ -3242,10 +4993,14 @@
 
       function saveRoomMessagesCache() {
         if (!currentRoom) return;
-        const arr = Array.from(knownMessages.values())
-          .sort((a, b) => (a.ts - b.ts) || String(a.id).localeCompare(String(b.id)))
-          .slice(-80);
-        FinoDB.setKV(`msgs_${currentRoom}`, arr);
+        const roomToSave = currentRoom;
+        clearTimeout(cacheSaveTimer);
+        cacheSaveTimer = setTimeout(() => {
+          const arr = Array.from(knownMessages.values())
+            .sort((a, b) => (a.ts - b.ts) || String(a.id).localeCompare(String(b.id)))
+            .slice(-60);
+          FinoDB.setKV(`msgs_${roomToSave}`, arr);
+        }, 850);
       }
 
       async function loadRoomMessagesCache(room) {
@@ -3281,6 +5036,26 @@
         scheduleRenderMessages();
       }
 
+      function mergePeerProfileRecord(pid, incoming) {
+        if (!pid || !incoming) return null;
+        const prev = peerProfiles.get(pid) || {};
+        const merged = { ...prev, ...incoming, clientId: pid };
+        if (incoming.musicJson && !incoming.music) {
+          try { merged.music = JSON.parse(incoming.musicJson); } catch (_) {}
+        }
+        if (incoming.gameJson && !incoming.game) {
+          try { merged.game = JSON.parse(incoming.gameJson); } catch (_) {}
+        }
+        if (incoming.statsJson && !incoming.stats) {
+          try { merged.stats = JSON.parse(incoming.statsJson); } catch (_) {}
+        }
+        if (!incoming.avatarData && prev.avatarData) merged.avatarData = prev.avatarData;
+        if (!incoming.bannerData && prev.bannerData) merged.bannerData = prev.bannerData;
+        if (!incoming.customFrameImg && prev.customFrameImg) merged.customFrameImg = prev.customFrameImg;
+        peerProfiles.set(pid, merged);
+        return merged;
+      }
+
       function handleRemotePeerSignal(data) {
         if (!data || typeof data !== 'object') return;
         const pid = String(data.clientId || '');
@@ -3288,12 +5063,14 @@
         if (data.online === false) {
           roomPeers.delete(pid);
           updatePeerStatusUI();
+          if (roomMembersModal.classList.contains('open')) renderRoomMembersList();
           return;
         }
         const prev = roomPeers.get(pid);
-        roomPeers.set(pid, { ...data, clientId: pid, lastSeenLocal: Date.now() });
-        if (data.name) peerProfiles.set(pid, data);
+        const merged = mergePeerProfileRecord(pid, data);
+        roomPeers.set(pid, { ...(merged || data), clientId: pid, lastSeenLocal: Date.now() });
         updatePeerStatusUI();
+        if (roomMembersModal.classList.contains('open')) renderRoomMembersList();
 
         // When a new friend comes online, connect P2P DataConnection and share recent history
         if (!prev) {
@@ -3325,6 +5102,135 @@
         'wss://broker.emqx.io:8084/mqtt',
         'wss://broker.hivemq.com:8884/mqtt'
       ];
+
+      function buildDirectoryCardPayload() {
+        return {
+          clientId: CLIENT_ID,
+          name: (usernameInput.value || currentUser || myProfile.name || 'Usuario').trim(),
+          bio: myProfile.bio || 'Disponible en FinoMessage',
+          avatarData: (myProfile.avatarData && myProfile.avatarData.length < 36000) ? myProfile.avatarData : '',
+          framePreset: myProfile.framePreset || 'none',
+          customFrameColor: myProfile.customFrameColor || '#f5f5f7',
+          customFrameStyle: myProfile.customFrameStyle || 'solid',
+          customFrameWidth: myProfile.customFrameWidth || '4px',
+          music: {
+            title: myProfile.music?.title || '',
+            artist: myProfile.music?.artist || '',
+            player: myProfile.music?.player || '',
+            isPlaying: Boolean(myProfile.music?.isPlaying)
+          },
+          game: {
+            name: myProfile.game?.name || '',
+            packageName: myProfile.game?.packageName || ''
+          },
+          stats: {
+            messages: myProfile.stats?.messages || 0,
+            stickers: myProfile.stats?.stickers || 0,
+            friends: friendsList.length,
+            rooms: myProfile.stats?.rooms || 0
+          },
+          ts: Date.now()
+        };
+      }
+
+      function publishDirectoryCard() {
+        if (!directoryMqttClient || !directoryConnected) return;
+        try {
+          directoryMqttClient.publish(`finomessage/global/v2/directory/${CLIENT_ID}`, JSON.stringify(buildDirectoryCardPayload()), { retain: true, qos: 0 });
+        } catch (_) {}
+      }
+
+      function sendDirectInboxPacket(targetId, pkt) {
+        if (!targetId) return;
+        ensureDirectoryMqtt().then(() => {
+          if (directoryMqttClient && directoryConnected) {
+            try { directoryMqttClient.publish(`finomessage/global/v2/inbox/${targetId}`, JSON.stringify(pkt), { qos: 1 }); } catch (_) {}
+          }
+        });
+      }
+
+      async function handleDirectoryInboxPacket(pkt) {
+        if (!pkt || typeof pkt !== 'object' || myKnownIds.has(pkt.fromId)) return;
+        if (pkt.kind === 'friend_ping' && pkt.profile) {
+          directoryPeers.set(pkt.profile.clientId, { ...pkt.profile, ts: Date.now() });
+          showToast(`${pkt.fromName || 'Alguien'} te agregó como amigo`);
+          if (socialHubModal.classList.contains('open')) renderSocialSearchList();
+        } else if (pkt.kind === 'group_invite' && pkt.roomCode) {
+          if (!groupsList.some(g => g.roomCode === pkt.roomCode)) {
+            groupsList.unshift({
+              id: pkt.groupId || `g_${Date.now()}`,
+              name: pkt.groupName || 'Grupo',
+              roomCode: pkt.roomCode,
+              members: pkt.members || [],
+              createdAt: Date.now()
+            });
+            await FinoDB.setKV('groups', groupsList);
+            updateSocialBadges();
+            if (socialHubModal.classList.contains('open') && activeSocialTab === 'groups') renderGroupsList();
+          }
+          showToast(`${pkt.fromName || 'Tu amigo'} te invitó al grupo "${pkt.groupName || 'Grupo'}"`);
+        } else if (pkt.kind === 'dm_invite' && pkt.roomCode) {
+          showToast(`${pkt.fromName || 'Un amigo'} abrió chat privado (#${pkt.roomCode})`);
+        }
+      }
+
+      async function ensureDirectoryMqtt(forceRefresh = false) {
+        if (directoryMqttClient && directoryConnected && !forceRefresh) return;
+        if (directoryStatusBox) directoryStatusBox.textContent = 'Conectando al directorio global de FinoMessage…';
+        await ensureOnlineLibsLoaded();
+        if (typeof mqtt === 'undefined' || !mqtt.connect) {
+          if (directoryStatusBox) directoryStatusBox.textContent = 'Sin conexión a internet para buscar personas globales.';
+          return;
+        }
+        if (directoryMqttClient) {
+          if (forceRefresh) {
+            publishDirectoryCard();
+            if (directoryStatusBox) directoryStatusBox.textContent = `Directorio conectado · ${directoryPeers.size} usuario(s) encontrados.`;
+          }
+          return;
+        }
+        const url = GLOBAL_MQTT_BROKERS[0];
+        const client = mqtt.connect(url, {
+          clientId: `fmdir_${CLIENT_ID}_${Math.random().toString(36).slice(2, 6)}`,
+          clean: true,
+          connectTimeout: 8000,
+          reconnectPeriod: 5000
+        });
+        directoryMqttClient = client;
+
+        client.on('connect', () => {
+          directoryConnected = true;
+          client.subscribe('finomessage/global/v2/directory/#', { qos: 0 });
+          client.subscribe(`finomessage/global/v2/inbox/${CLIENT_ID}`, { qos: 1 });
+          publishDirectoryCard();
+          if (directoryStatusBox) directoryStatusBox.textContent = 'Directorio global conectado · Mostrando personas con FinoMessage.';
+        });
+
+        client.on('message', (topic, payloadBuf) => {
+          let data;
+          try { data = JSON.parse(payloadBuf.toString()); } catch (_) { return; }
+          if (!data || typeof data !== 'object') return;
+          if (topic.startsWith('finomessage/global/v2/directory/')) {
+            const pid = String(data.clientId || '');
+            if (!pid || myKnownIds.has(pid) || !data.name) return;
+            directoryPeers.set(pid, data);
+            mergePeerProfileRecord(pid, data);
+            if (directoryStatusBox) directoryStatusBox.textContent = `Directorio global conectado · ${directoryPeers.size} usuario(s) activos.`;
+            if (socialHubModal.classList.contains('open')) {
+              if (activeSocialTab === 'search') renderSocialSearchList();
+              if (activeSocialTab === 'friends') renderFriendsList();
+            }
+          } else if (topic === `finomessage/global/v2/inbox/${CLIENT_ID}`) {
+            handleDirectoryInboxPacket(data);
+          }
+        });
+
+        client.on('close', () => { directoryConnected = false; });
+        client.on('error', () => {
+          directoryConnected = false;
+          if (directoryStatusBox) directoryStatusBox.textContent = 'Sin conexión al directorio global.';
+        });
+      }
 
       function startGlobalRelays(room) {
         const rHash = hashRoomKey(room);
@@ -3488,6 +5394,27 @@
         publishNtfyPacket(pkt);
       }
 
+      let onlineLibsPromise = null;
+      function loadScriptAsync(url) {
+        return new Promise((resolve) => {
+          const s = document.createElement('script');
+          s.src = url;
+          s.async = true;
+          s.onload = () => resolve(true);
+          s.onerror = () => resolve(false);
+          document.head.appendChild(s);
+        });
+      }
+      function ensureOnlineLibsLoaded() {
+        if (onlineLibsPromise) return onlineLibsPromise;
+        onlineLibsPromise = Promise.all([
+          typeof Gun === 'function' ? Promise.resolve(true) : loadScriptAsync('https://cdn.jsdelivr.net/npm/gun/gun.js'),
+          typeof Peer === 'function' ? Promise.resolve(true) : loadScriptAsync('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'),
+          typeof mqtt !== 'undefined' ? Promise.resolve(true) : loadScriptAsync('https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js')
+        ]);
+        return onlineLibsPromise;
+      }
+
       function initGun() {
         if (gun) return;
         const peers = ['https://relay.peer.ooo/gun', 'https://peer.wallie.io/gun'];
@@ -3500,6 +5427,8 @@
         knownMessages.clear();
         renderedMsgIds.clear();
         maxSeenTs = 0;
+        lastRenderedTs = -1;
+        lastRenderedId = '';
         lastPeerStatusKey = '';
         roomPeers.clear();
         offlineBtCount = 0;
@@ -3521,21 +5450,37 @@
 
         loadRoomMessagesCache(room);
 
+        if (!Array.isArray(myProfile.joinedRooms)) myProfile.joinedRooms = [];
+        if (!myProfile.joinedRooms.includes(room)) {
+          myProfile.joinedRooms.push(room);
+          myProfile.stats = myProfile.stats || { messages: 0, stickers: 0, rooms: 0, friends: 0 };
+          myProfile.stats.rooms = myProfile.joinedRooms.length;
+          scheduleProfileSave();
+        }
+
         if (selectedTransport === 'internet') {
-          initGun();
-          setupPeerJS(room, name);
           startGlobalRelays(room);
-          subscribeToGunRoom(room);
+          ensureOnlineLibsLoaded().then(() => {
+            if (currentRoom !== room || selectedTransport !== 'internet') return;
+            initGun();
+            setupPeerJS(room, name);
+            if (!mqttClient) connectMqttBroker(room);
+            subscribeToGunRoom(room);
+            ensureDirectoryMqtt();
+            broadcastMyProfile(true);
+            updatePeerStatusUI();
+          });
         } else if (selectedTransport === 'bluetooth') {
           if (hasNativeOffline) window.AndroidOffline.startBluetooth(currentRoom, currentUser);
           startOfflinePresenceLoop();
           openOfflineModal();
+          broadcastMyProfile(true);
         } else {
           if (hasNativeOffline) window.AndroidOffline.startWifiLan(currentRoom, currentUser);
           startOfflinePresenceLoop();
           openOfflineModal();
+          broadcastMyProfile(true);
         }
-        broadcastMyProfile();
         updatePeerStatusUI();
       }
 
@@ -3592,11 +5537,11 @@
             if (now - refTime > 45000) roomPeers.delete(k);
           }
           updatePeerStatusUI();
-          broadcastMyProfile();
+          broadcastMyProfile(false);
         };
         publishPresence();
         clearInterval(presenceInterval);
-        presenceInterval = setInterval(publishPresence, 10000);
+        presenceInterval = setInterval(publishPresence, 12000);
       }
 
       function startOfflinePresenceLoop() {
@@ -3606,7 +5551,7 @@
           window.AndroidOffline.sendFrame(JSON.stringify({ kind: 'presence', room: currentRoom, clientId: CLIENT_ID, name: currentUser, ts: Date.now() }));
         };
         ping();
-        offlinePresenceInterval = setInterval(() => { ping(); broadcastMyProfile(); }, 5000);
+        offlinePresenceInterval = setInterval(() => { ping(); broadcastMyProfile(false); }, 8000);
       }
 
       function openOfflineModal() {
@@ -3684,6 +5629,10 @@
           });
           return;
         }
+        if (ev.type === 'activity_state') {
+          applyNativeMediaActivity(ev);
+          return;
+        }
         if (ev.type === 'mesh_frame' && ev.payload) handleIncomingMeshFrame(ev.payload);
       };
 
@@ -3693,12 +5642,16 @@
         if (!frame || frame.room !== currentRoom || frame.clientId === CLIENT_ID) return;
 
         if (frame.kind === 'presence') {
-          roomPeers.set(frame.clientId, { clientId: frame.clientId, name: frame.name, ts: Date.now() });
+          roomPeers.set(frame.clientId, { ...(peerProfiles.get(frame.clientId) || {}), clientId: frame.clientId, name: frame.name, ts: Date.now() });
           updatePeerStatusUI();
+          if (roomMembersModal.classList.contains('open')) renderRoomMembersList();
           return;
         }
         if (frame.kind === 'profile') {
-          peerProfiles.set(frame.clientId, frame);
+          const merged = mergePeerProfileRecord(frame.clientId, frame);
+          roomPeers.set(frame.clientId, { ...(merged || frame), clientId: frame.clientId, lastSeenLocal: Date.now() });
+          updatePeerStatusUI();
+          if (roomMembersModal.classList.contains('open')) renderRoomMembersList();
           return;
         }
         if (frame.kind === 'chat') {
@@ -3779,9 +5732,8 @@
           senderRow.appendChild(miniAv);
           senderRow.appendChild(senderEl);
           senderRow.addEventListener('click', () => {
-            const targetProf = peerProfiles.get(msg.senderId) || { name: msg.senderName, bio: 'Participante de sala' };
-            renderProfileModalView(targetProf, false);
-            profileModal.classList.add('open');
+            const targetProf = peerProfiles.get(msg.senderId) || { clientId: msg.senderId, name: msg.senderName, bio: 'Participante de sala' };
+            openPeerProfileModal(targetProf);
           });
           row.appendChild(senderRow);
         }
@@ -3836,40 +5788,53 @@
         if (knownMessages.size === 0) { emptyChatState.classList.remove('hidden'); return; }
         emptyChatState.classList.add('hidden');
 
-        const sorted = Array.from(knownMessages.values()).sort((a, b) => (a.ts - b.ts) || String(a.id).localeCompare(String(b.id)));
+        const pending = [];
+        for (const msg of knownMessages.values()) {
+          if (!renderedMsgIds.has(msg.id)) pending.push(msg);
+        }
+        if (!pending.length) return;
+        pending.sort((a, b) => (a.ts - b.ts) || String(a.id).localeCompare(String(b.id)));
+
         const wasNearBottom = (messagesScroll.scrollHeight - messagesScroll.scrollTop - messagesScroll.clientHeight) < 120;
-        let insertedNew = false;
+        const appendBatchFrag = document.createDocumentFragment();
 
-        for (const msg of sorted) {
-          if (renderedMsgIds.has(msg.id)) continue;
+        for (const msg of pending) {
           renderedMsgIds.add(msg.id);
-
           const row = buildMessageRow(msg);
-          // Insert in exact chronological order so historical/out-of-order arrivals never scramble live bubbles
-          const existingRows = messagesScroll.querySelectorAll('.msg-row');
-          let anchor = null;
-          for (let i = existingRows.length - 1; i >= 0; i--) {
-            const r = existingRows[i];
-            const rTs = Number(r.dataset.ts || 0);
-            const rId = r.dataset.msgId || '';
-            if (rTs < msg.ts || (rTs === msg.ts && rId.localeCompare(msg.id) < 0)) {
-              anchor = r.nextSibling;
-              break;
+          const isNewerThanLast = (msg.ts > lastRenderedTs) || (msg.ts === lastRenderedTs && String(msg.id).localeCompare(lastRenderedId) > 0);
+          if (isNewerThanLast) {
+            appendBatchFrag.appendChild(row);
+            lastRenderedTs = msg.ts;
+            lastRenderedId = String(msg.id);
+          } else {
+            // Out-of-order historical insertion
+            const existingRows = messagesScroll.querySelectorAll('.msg-row');
+            let anchor = null;
+            for (let i = existingRows.length - 1; i >= 0; i--) {
+              const r = existingRows[i];
+              const rTs = Number(r.dataset.ts || 0);
+              const rId = r.dataset.msgId || '';
+              if (rTs < msg.ts || (rTs === msg.ts && rId.localeCompare(msg.id) < 0)) {
+                anchor = r.nextSibling;
+                break;
+              }
+              anchor = r;
             }
-            anchor = r;
+            if (anchor) messagesScroll.insertBefore(row, anchor);
+            else messagesScroll.appendChild(row);
           }
-          if (anchor) messagesScroll.insertBefore(row, anchor);
-          else messagesScroll.appendChild(row);
-          insertedNew = true;
+        }
+        if (appendBatchFrag.childNodes.length) {
+          messagesScroll.appendChild(appendBatchFrag);
         }
 
         if (appSettings.limitDom) {
           const allRows = messagesScroll.querySelectorAll('.msg-row');
-          const excess = allRows.length - 40;
+          const excess = allRows.length - 25;
           for (let i = 0; i < excess; i++) allRows[i].remove();
         }
 
-        if (insertedNew && wasNearBottom) {
+        if (wasNearBottom) {
           messagesScroll.scrollTop = messagesScroll.scrollHeight;
         }
       }
@@ -3880,6 +5845,11 @@
         maxSeenTs = ts;
         const msgId = `${ts}_${CLIENT_ID}_${Math.random().toString(36).slice(2, 6)}`;
         const payload = { id: msgId, senderId: CLIENT_ID, senderName: currentUser, text, image, sticker, ts };
+
+        myProfile.stats = myProfile.stats || { messages: 0, stickers: 0, rooms: 0, friends: 0 };
+        myProfile.stats.messages = (myProfile.stats.messages || 0) + 1;
+        if (sticker) myProfile.stats.stickers = (myProfile.stats.stickers || 0) + 1;
+        scheduleProfileSave();
 
         knownMessages.set(msgId, payload);
         saveRoomMessagesCache();
@@ -4136,6 +6106,8 @@
       function dismissIncomingCall() { incomingCallBanner.classList.remove('open'); }
 
       function openCallStageUI(peerName, mode) {
+        bgmCallPaused = true;
+        AmbientMusicEngine.stop();
         callMode = mode; isMicMuted = false; isCamOff = false;
         toggleMicBtn.classList.remove('active-toggle');
         toggleCamBtn.classList.toggle('hidden', mode !== 'video');
@@ -4175,6 +6147,8 @@
         if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
         remoteVideo.srcObject = null; localVideoPip.srcObject = null;
         callOverlay.classList.remove('open');
+        bgmCallPaused = false;
+        if ((appSettings.bgmMode || 'off') !== 'off' && !bgmUserPaused) AmbientMusicEngine.start(appSettings.bgmMode);
         if (notify) showToast('Llamada finalizada');
       }
       toggleMicBtn.addEventListener('click', () => { if (!localStream) return; isMicMuted = !isMicMuted; localStream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; }); toggleMicBtn.classList.toggle('active-toggle', isMicMuted); });
@@ -4183,10 +6157,13 @@
 
       window.handleAndroidBack = () => {
         if (lightboxOverlay.classList.contains('open')) { closeLightbox(); return true; }
+        if (creditsModal.classList.contains('open')) { closeCreditsModal(); return true; }
         if (stickerActionsModal.classList.contains('open')) { closeStickerActions(); return true; }
         if (stickerStudioModal.classList.contains('open')) { stickerStudioModal.classList.remove('open'); return true; }
         if (settingsModal.classList.contains('open')) { settingsModal.classList.remove('open'); return true; }
         if (profileModal.classList.contains('open')) { profileModal.classList.remove('open'); return true; }
+        if (roomMembersModal.classList.contains('open')) { roomMembersModal.classList.remove('open'); return true; }
+        if (socialHubModal.classList.contains('open')) { socialHubModal.classList.remove('open'); return true; }
         if (pouGuideModal.classList.contains('open')) { pouGuideModal.classList.remove('open'); return true; }
         if (offlineModal.classList.contains('open')) { closeOfflineModal(); return true; }
         if (tutorialModal.classList.contains('open')) { closeTutorial(); return true; }
@@ -4199,14 +6176,45 @@
       // ---------- BOOTSTRAP OFFLINE DATA ----------
       (async () => {
         const savedSettings = await FinoDB.getKV('settings');
-        if (savedSettings) appSettings = { ...appSettings, ...savedSettings };
+        if (savedSettings) {
+          appSettings = { ...appSettings, ...savedSettings };
+        } else {
+          // Auto-optimize smoothly on low-RAM / low-core phones on first launch
+          const lowMem = typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 3;
+          const lowCpu = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
+          if (lowMem || lowCpu) {
+            appSettings.noBlur = true;
+            appSettings.noShadows = true;
+            appSettings.limitDom = true;
+          }
+        }
         if (appSettings.customWallpaperIsVideo) {
           wallpaperVideoUrl = await FinoDB.getMediaUrl('wallpaper_video');
         }
+        customBgmUrl = await FinoDB.getMediaUrl('bgm_audio');
         applySettingsToDom();
+        if ((appSettings.bgmMode || 'off') !== 'off') {
+          AmbientMusicEngine.start(appSettings.bgmMode);
+        }
 
         const savedProfile = await FinoDB.getKV('profile');
-        if (savedProfile) myProfile = { ...myProfile, ...savedProfile };
+        if (savedProfile) {
+          myProfile = {
+            ...myProfile,
+            ...savedProfile,
+            music: { ...myProfile.music, ...(savedProfile.music || {}) },
+            game: { ...myProfile.game, ...(savedProfile.game || {}) },
+            stats: { ...myProfile.stats, ...(savedProfile.stats || {}) },
+            joinedRooms: Array.isArray(savedProfile.joinedRooms) ? savedProfile.joinedRooms : []
+          };
+        }
+        const savedFriends = await FinoDB.getKV('friends');
+        if (Array.isArray(savedFriends)) friendsList = savedFriends;
+        const savedGroups = await FinoDB.getKV('groups');
+        if (Array.isArray(savedGroups)) groupsList = savedGroups;
+        updateSocialBadges();
+        refreshNativeActivityFromBridge();
+
         if (myProfile.bannerIsVideo) {
           myBannerVideoUrl = await FinoDB.getMediaUrl('banner_video');
         }
@@ -4224,7 +6232,7 @@
         if (!localStorage.getItem(STORAGE_TUTORIAL)) {
           setTimeout(openTutorial, 240);
         } else {
-          setTimeout(() => pouSay('¡Hola! Toca el engranaje para temas, gama baja o Modo Online.'), 500);
+          setTimeout(() => pouSay('¡Tócame si quieres un chiste de humor negro!'), 500);
         }
       })();
     })();

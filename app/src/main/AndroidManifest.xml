@@ -46,6 +46,25 @@
         android:name="android.hardware.bluetooth"
         android:required="false" />
 
+    <queries>
+        <package android:name="com.dywx.larkplayer" />
+        <package android:name="com.dts.freefireth" />
+        <package android:name="com.dts.freefiremax" />
+        <package android:name="com.supercell.brawlstars" />
+        <package android:name="com.supercell.clashroyale" />
+        <package android:name="com.supercell.clashofclans" />
+        <package android:name="com.roblox.client" />
+        <package android:name="com.mojang.minecraftpe" />
+        <package android:name="com.tencent.ig" />
+        <package android:name="com.activision.callofduty.shooter" />
+        <package android:name="com.kiloo.subwaysurf" />
+        <package android:name="com.innersloth.spacemafia" />
+        <package android:name="com.mobile.legends" />
+        <package android:name="com.kitkagames.fallbuddies" />
+        <package android:name="com.robtopx.geometryjump" />
+        <package android:name="jp.konami.pesam" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -68,6 +87,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".FinoMediaListenerService"
+            android:exported="false"
+            android:label="FinoMessage Lark Player"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

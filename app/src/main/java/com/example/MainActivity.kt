@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.net.Uri
@@ -76,7 +77,10 @@ private const val FINO_ENTRY_URL = "https://$FINO_ORIGIN_HOST/index.html"
 
 private class OfflineBridgeJs(
   private val manager: OfflineMeshManager,
+  private val activityBridge: ActivityBridgeManager,
   private val onSaveImage: (dataUrl: String, fileName: String) -> Unit,
+  private val onOpenUrl: (url: String) -> Unit,
+  private val onLaunchPackage: (pkg: String) -> Boolean,
 ) {
   @JavascriptInterface fun getCapabilities(): String = manager.getCapabilitiesJson()
 
@@ -106,6 +110,26 @@ private class OfflineBridgeJs(
 
   @JavascriptInterface
   fun saveImageToGallery(dataUrl: String, fileName: String) = onSaveImage(dataUrl, fileName)
+
+  @JavascriptInterface
+  fun openExternalUrl(url: String) {
+    onOpenUrl(url)
+  }
+
+  @JavascriptInterface
+  fun getMediaActivityState(): String = activityBridge.refreshAndGetJson()
+
+  @JavascriptInterface
+  fun openLarkPlayer(): Boolean = activityBridge.openLarkPlayer()
+
+  @JavascriptInterface
+  fun openNotificationAccessSettings() = activityBridge.openNotificationAccessSettings()
+
+  @JavascriptInterface
+  fun getInstalledGames(): String = activityBridge.getInstalledGamesJson()
+
+  @JavascriptInterface
+  fun launchPackage(pkg: String): Boolean = onLaunchPackage(pkg)
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -151,6 +175,12 @@ fun FinoMessageHost() {
 
   val pickImageLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+      pendingFileCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+      pendingFileCallback = null
+    }
+
+  val pickAudioLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
       pendingFileCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
       pendingFileCallback = null
     }
@@ -223,6 +253,19 @@ fun FinoMessageHost() {
       )
     }
 
+  val activityBridge =
+    remember {
+      ActivityBridgeManager(context = context) { obj ->
+        val quoted = JSONObject.quote(obj.toString())
+        webViewRef?.post {
+          webViewRef?.evaluateJavascript(
+            "window.onOfflineBridgeEvent && window.onOfflineBridgeEvent($quoted)",
+            null,
+          )
+        }
+      }
+    }
+
   BackHandler {
     val wv = webViewRef
     if (wv != null) {
@@ -241,14 +284,28 @@ fun FinoMessageHost() {
   DisposableEffect(lifecycleOwner) {
     val observer = LifecycleEventObserver { _, event ->
       when (event) {
-        Lifecycle.Event.ON_RESUME -> webViewRef?.onResume()
-        Lifecycle.Event.ON_PAUSE -> webViewRef?.onPause()
+        Lifecycle.Event.ON_RESUME -> {
+          webViewRef?.onResume()
+          val updated = JSONObject.quote(activityBridge.refreshAndGetJson())
+          webViewRef?.evaluateJavascript(
+            "window.onOfflineBridgeEvent && window.onOfflineBridgeEvent($updated); window.onAndroidLifecycleResume && window.onAndroidLifecycleResume();",
+            null,
+          )
+        }
+        Lifecycle.Event.ON_PAUSE -> {
+          webViewRef?.evaluateJavascript(
+            "window.onAndroidLifecyclePause && window.onAndroidLifecyclePause();",
+            null,
+          )
+          webViewRef?.onPause()
+        }
         else -> Unit
       }
     }
     lifecycleOwner.lifecycle.addObserver(observer)
     onDispose {
       lifecycleOwner.lifecycle.removeObserver(observer)
+      activityBridge.destroy()
       offlineManager.destroy()
       pendingFileCallback?.onReceiveValue(null)
       pendingFileCallback = null
@@ -295,55 +352,97 @@ fun FinoMessageHost() {
           }
 
           addJavascriptInterface(
-            OfflineBridgeJs(offlineManager) { dataUrl, fileName ->
-              try {
-                val base64Part = dataUrl.substringAfter("base64,", "")
-                if (base64Part.isEmpty()) {
-                  emitSaveImageResult(false, "Formato de imagen inválido")
-                  return@OfflineBridgeJs
+            OfflineBridgeJs(
+              offlineManager,
+              activityBridge,
+              onSaveImage = { dataUrl, fileName ->
+                try {
+                  val base64Part = dataUrl.substringAfter("base64,", "")
+                  if (base64Part.isEmpty()) {
+                    emitSaveImageResult(false, "Formato de imagen inválido")
+                    return@OfflineBridgeJs
+                  }
+                  val bytes = Base64.decode(base64Part, Base64.DEFAULT)
+                  val safeName =
+                    if (fileName.isNotBlank()) fileName else "FinoMessage_Sticker_${System.currentTimeMillis()}.png"
+                  val mime = if (dataUrl.contains("image/webp")) "image/webp" else "image/png"
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    Thread {
+                      try {
+                        val values =
+                          ContentValues().apply {
+                            put(MediaStore.Images.Media.DISPLAY_NAME, safeName)
+                            put(MediaStore.Images.Media.MIME_TYPE, mime)
+                            put(
+                              MediaStore.Images.Media.RELATIVE_PATH,
+                              "${Environment.DIRECTORY_PICTURES}/FinoMessage",
+                            )
+                            put(MediaStore.Images.Media.IS_PENDING, 1)
+                          }
+                        val uri =
+                          context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                            ?: throw IllegalStateException("MediaStore insert failed")
+                        context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                        values.clear()
+                        values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                        context.contentResolver.update(uri, values, null, null)
+                        emitSaveImageResult(true, "Sticker guardado en Galería (FinoMessage)")
+                      } catch (_: Exception) {
+                        emitSaveImageResult(false, "No se pudo guardar en Galería")
+                      }
+                    }.start()
+                  } else {
+                    pendingSaveBytes = bytes
+                    post { saveDocumentLauncher.launch(safeName) }
+                  }
+                } catch (_: Exception) {
+                  emitSaveImageResult(false, "Error al procesar el sticker")
                 }
-                val bytes = Base64.decode(base64Part, Base64.DEFAULT)
-                val safeName =
-                  if (fileName.isNotBlank()) fileName else "FinoMessage_Sticker_${System.currentTimeMillis()}.png"
-                val mime = if (dataUrl.contains("image/webp")) "image/webp" else "image/png"
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                  Thread {
-                    try {
-                      val values =
-                        ContentValues().apply {
-                          put(MediaStore.Images.Media.DISPLAY_NAME, safeName)
-                          put(MediaStore.Images.Media.MIME_TYPE, mime)
-                          put(
-                            MediaStore.Images.Media.RELATIVE_PATH,
-                            "${Environment.DIRECTORY_PICTURES}/FinoMessage",
-                          )
-                          put(MediaStore.Images.Media.IS_PENDING, 1)
-                        }
-                      val uri =
-                        context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                          ?: throw IllegalStateException("MediaStore insert failed")
-                      context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
-                      values.clear()
-                      values.put(MediaStore.Images.Media.IS_PENDING, 0)
-                      context.contentResolver.update(uri, values, null, null)
-                      emitSaveImageResult(true, "Sticker guardado en Galería (FinoMessage)")
-                    } catch (_: Exception) {
-                      emitSaveImageResult(false, "No se pudo guardar en Galería")
+              },
+              onOpenUrl = { url ->
+                post {
+                  try {
+                    val uri = Uri.parse(url)
+                    if (uri.scheme == "https" || uri.scheme == "http") {
+                      ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
                     }
-                  }.start()
-                } else {
-                  pendingSaveBytes = bytes
-                  post { saveDocumentLauncher.launch(safeName) }
+                  } catch (_: Exception) {}
                 }
-              } catch (_: Exception) {
-                emitSaveImageResult(false, "Error al procesar el sticker")
-              }
-            },
+              },
+              onLaunchPackage = { pkg ->
+                try {
+                  val launch = ctx.packageManager.getLaunchIntentForPackage(pkg)
+                  if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ctx.startActivity(launch)
+                    true
+                  } else {
+                    false
+                  }
+                } catch (_: Exception) {
+                  false
+                }
+              },
+            ),
             "AndroidOffline",
           )
 
           webViewClient =
             object : WebViewClient() {
+              override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?,
+              ): Boolean {
+                val uri = request?.url ?: return false
+                if (uri.host == FINO_ORIGIN_HOST) return false
+                if (uri.scheme == "https" || uri.scheme == "http") {
+                  try {
+                    ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                  } catch (_: Exception) {}
+                  return true
+                }
+                return false
+              }
               override fun shouldInterceptRequest(
                 view: WebView?,
                 request: WebResourceRequest?,
@@ -415,6 +514,10 @@ fun FinoMessageHost() {
                 pendingFileCallback?.onReceiveValue(null)
                 pendingFileCallback = filePathCallback
                 val accept = fileChooserParams?.acceptTypes?.joinToString(",")?.lowercase().orEmpty()
+                if (accept.contains("audio")) {
+                  pickAudioLauncher.launch(arrayOf("audio/*"))
+                  return true
+                }
                 val mediaType =
                   when {
                     accept.contains("video") && accept.contains("image") ->
