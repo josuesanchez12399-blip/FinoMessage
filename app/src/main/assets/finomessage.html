@@ -98,6 +98,17 @@
       transition-duration: 0.001ms !important;
     }
 
+    body.perf-noshadow *,
+    body.perf-noshadow *::before,
+    body.perf-noshadow *::after {
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+
+    body.perf-compact .msg-sender-avatar { display: none !important; }
+    body.perf-compact .messages-scroll { gap: 6px !important; }
+    body.perf-hidepou #pouFabDock { display: none !important; }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -209,9 +220,19 @@
       max-width: 190px;
     }
 
-    .mini-avatar-circle {
+    .mini-avatar-wrap {
+      position: relative;
       width: 34px;
       height: 34px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .mini-avatar-circle {
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       overflow: hidden;
       background: var(--bg-graphite);
@@ -225,7 +246,8 @@
       color: var(--text-primary);
       flex-shrink: 0;
     }
-    .mini-avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .mini-avatar-circle img,
+    .mini-avatar-circle video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .icon-circle-btn {
       width: 44px; height: 44px; min-width: 44px; min-height: 44px;
@@ -345,7 +367,17 @@
       pointer-events: none;
       background-size: cover;
       background-position: center;
+      overflow: hidden;
       transition: opacity 0.25s ease;
+    }
+
+    .wallpaper-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
     }
 
     .chat-wallpaper-layer.wp-default { background: transparent; }
@@ -364,13 +396,15 @@
     .chat-wallpaper-layer.wp-ivory {
       background: linear-gradient(160deg, #f4f5f7 0%, #dfe3ea 100%);
     }
-    .chat-wallpaper-layer.wp-custom::after {
+    .chat-wallpaper-layer.wp-custom::after,
+    .chat-wallpaper-layer.wp-video::after {
       content: "";
       position: absolute;
       inset: 0;
       background: rgba(5, 5, 5, 0.36);
     }
-    body[data-theme="light"] .chat-wallpaper-layer.wp-custom::after {
+    body[data-theme="light"] .chat-wallpaper-layer.wp-custom::after,
+    body[data-theme="light"] .chat-wallpaper-layer.wp-video::after {
       background: rgba(255, 255, 255, 0.22);
     }
 
@@ -591,7 +625,8 @@
       background: linear-gradient(135deg, #2c2c2e, #111113);
       background-size: cover; background-position: center;
     }
-    .profile-banner-area img {
+    .profile-banner-area img,
+    .profile-banner-area video {
       width: 100%; height: 100%; object-fit: cover; display: block;
     }
 
@@ -617,14 +652,26 @@
       display: flex; flex-direction: column; gap: 6px;
     }
 
+    .profile-avatar-wrap {
+      position: relative;
+      width: 80px; height: 80px;
+      margin-top: -40px; z-index: 2;
+      border-radius: 50%;
+      padding: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
     .profile-avatar-frame {
-      width: 74px; height: 74px; border-radius: 50%; margin-top: -37px; z-index: 2;
-      border: 3px solid var(--glass-bg-solid);
+      width: 100%; height: 100%; border-radius: 50%;
+      border: 2px solid var(--glass-bg-solid);
       background: var(--bg-graphite); overflow: hidden;
       display: flex; align-items: center; justify-content: center;
       font-family: var(--font-serif); font-size: 1.8rem; color: var(--text-primary);
+      position: relative; z-index: 2;
     }
-    .profile-avatar-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-avatar-frame img,
+    .profile-avatar-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .anim-avatar-pulse {
       animation: avatarFloat 2.4s ease-in-out infinite;
     }
@@ -632,6 +679,66 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
     }
+
+    /* Profile Frames (Predeterminado + Personalizado) */
+    .avatar-frame-overlay-img {
+      position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px);
+      object-fit: contain; pointer-events: none; z-index: 4;
+    }
+    .avatar-crown-badge {
+      position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+      width: 24px; height: 18px; z-index: 5; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65));
+    }
+    .mini-avatar-wrap .avatar-crown-badge { width: 14px; height: 11px; top: -6px; }
+    .mini-avatar-wrap.frame-silver,
+    .mini-avatar-wrap.frame-gold,
+    .mini-avatar-wrap.frame-crystal,
+    .mini-avatar-wrap.frame-crown,
+    .mini-avatar-wrap.frame-neon,
+    .mini-avatar-wrap.frame-custom-style { padding: 2px; }
+
+    .frame-none { background: transparent; padding: 0; }
+    .frame-silver {
+      background: linear-gradient(135deg, #ffffff 0%, #7d7f86 45%, #f4f4f6 75%, #46484e 100%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.35);
+    }
+    .frame-crystal {
+      background: linear-gradient(145deg, rgba(255,255,255,0.75), rgba(255,255,255,0.16));
+      box-shadow: 0 0 14px rgba(255,255,255,0.32), inset 0 0 6px rgba(255,255,255,0.55);
+    }
+    .frame-gold {
+      background: linear-gradient(135deg, #faecc1 0%, #b8893a 48%, #fff1c9 76%, #88601f 100%);
+      box-shadow: 0 0 10px rgba(235, 195, 108, 0.32);
+    }
+    .frame-crown {
+      background: linear-gradient(135deg, #1b1b1e 0%, #52525b 50%, #141416 100%);
+      box-shadow: 0 0 0 2px #f5f5f7;
+    }
+    .frame-neon {
+      background: conic-gradient(from 0deg, #ffffff, #3a3a40, #ffffff, #52525b, #ffffff);
+      box-shadow: 0 0 16px rgba(255,255,255,0.45);
+      animation: frameSpin 3.6s linear infinite;
+    }
+    .frame-neon > * { animation: frameCounterSpin 3.6s linear infinite; }
+    @keyframes frameSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes frameCounterSpin { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+    .frame-custom-style {
+      padding: var(--cf-width, 4px);
+      background: transparent;
+      border: var(--cf-width, 4px) var(--cf-style, solid) var(--cf-color, #f5f5f7);
+      box-sizing: border-box;
+    }
+    .frame-custom-style .profile-avatar-frame,
+    .frame-custom-style .mini-avatar-circle { border: none; }
+
+    .color-dot-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .color-dot {
+      width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.28); cursor: pointer;
+    }
+    .color-dot.active { border-color: var(--accent-solid); transform: scale(1.12); }
 
     /* ---------------- STICKER STUDIO ---------------- */
     .sticker-canvas-wrap {
@@ -654,6 +761,65 @@
       cursor: pointer;
     }
     .mini-chip.active { background: var(--accent-solid); color: var(--accent-contrast); }
+
+    /* ---------------- STICKER ACTION SHEET ---------------- */
+    .sticker-action-stage {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 14px; border-radius: 22px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border-soft);
+    }
+    .sticker-action-preview-box {
+      width: 144px; height: 144px; border-radius: 20px; padding: 10px;
+      border: 1px solid var(--glass-border);
+      background-image: linear-gradient(45deg, rgba(128,128,128,0.14) 25%, transparent 25%),
+                        linear-gradient(-45deg, rgba(128,128,128,0.14) 25%, transparent 25%),
+                        linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.14) 75%),
+                        linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.14) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sticker-action-preview-box img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.4));
+    }
+    .sticker-action-meta {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+      font-size: 0.77rem; color: var(--text-secondary);
+    }
+    .sticker-action-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.69rem; font-weight: 600;
+      background: var(--glass-bg-elevated); border: 1px solid var(--glass-border); color: var(--text-primary);
+    }
+    .sticker-action-badge.saved {
+      background: var(--accent-solid); color: var(--accent-contrast); border-color: transparent;
+    }
+    .sticker-action-list { display: flex; flex-direction: column; gap: 8px; }
+    .sticker-action-btn {
+      width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 17px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border-soft);
+      color: var(--text-primary); font-family: var(--font-sans);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      text-align: left; cursor: pointer;
+    }
+    .sticker-action-btn.primary-action {
+      background: var(--accent-solid); color: var(--accent-contrast); border-color: transparent;
+    }
+    .sticker-action-btn.primary-action .sticker-action-sub { color: var(--accent-contrast); opacity: 0.78; }
+    .sticker-action-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .sticker-action-icon {
+      width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.08);
+    }
+    .sticker-action-btn.primary-action .sticker-action-icon { background: rgba(0,0,0,0.12); }
+    .sticker-action-icon svg {
+      width: 18px; height: 18px; stroke: currentColor; fill: none;
+      stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .sticker-action-title { font-size: 0.85rem; font-weight: 600; display: block; }
+    .sticker-action-sub { font-size: 0.71rem; color: var(--text-muted); display: block; margin-top: 1px; }
+    .sticker-action-arrow { font-size: 1rem; opacity: 0.65; flex-shrink: 0; }
 
     /* ---------------- OFFLINE HUB, POU, TUTORIAL & CALLS ---------------- */
     .offline-status-box {
@@ -825,7 +991,9 @@
     <section id="entryScreen" class="screen entry-screen active" aria-label="Acceso a sala">
       <div class="entry-top">
         <button id="entryProfileBtn" class="profile-pill-btn liquid-glass glass-interactive" type="button" aria-label="Mi perfil">
-          <span id="entryAvatarMini" class="mini-avatar-circle">F</span>
+          <span id="entryAvatarWrap" class="mini-avatar-wrap frame-none">
+            <span id="entryAvatarMini" class="mini-avatar-circle">F</span>
+          </span>
           <span id="entryProfileName" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mi Perfil</span>
         </button>
 
@@ -895,7 +1063,9 @@
 
     <!-- CHAT SCREEN -->
     <section id="chatScreen" class="screen chat-screen" aria-label="Sala de chat">
-      <div id="chatWallpaperLayer" class="chat-wallpaper-layer wp-default" aria-hidden="true"></div>
+      <div id="chatWallpaperLayer" class="chat-wallpaper-layer wp-default" aria-hidden="true">
+        <video id="chatWallpaperVideo" class="wallpaper-video hidden" autoplay loop muted playsinline></video>
+      </div>
 
       <header class="chat-header liquid-glass">
         <div class="header-left">
@@ -919,7 +1089,9 @@
             <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
           </button>
           <button id="chatProfileBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Mi perfil">
-            <span id="chatAvatarMini" class="mini-avatar-circle" style="width:32px;height:32px;border:none;">F</span>
+            <span id="chatAvatarWrap" class="mini-avatar-wrap frame-none" style="width:32px;height:32px;">
+              <span id="chatAvatarMini" class="mini-avatar-circle" style="border:none;">F</span>
+            </span>
           </button>
           <button id="openSettingsChatBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Configuración">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -998,11 +1170,11 @@
       <div class="section-card">
         <div class="setting-row">
           <div class="setting-row-text">
-            <h4>Fondo del Chat (Offline)</h4>
-            <p>Elige un fondo o carga una imagen propia.</p>
+            <h4>Fondo del Chat (Foto / Video)</h4>
+            <p>Elige un preset, carga una foto o pon un video de fondo offline.</p>
           </div>
-          <button id="pickWallpaperBtn" type="button" class="mini-chip">+ Galería</button>
-          <input id="wallpaperFileInput" type="file" accept="image/*" class="hidden" />
+          <button id="pickWallpaperBtn" type="button" class="mini-chip">+ Foto / Video</button>
+          <input id="wallpaperFileInput" type="file" accept="image/*,video/*" class="hidden" />
         </div>
         <div class="wallpaper-grid">
           <button type="button" class="wp-swatch" data-wp="default" style="background:#050505;border-color:rgba(255,255,255,0.2);">Base</button>
@@ -1010,7 +1182,7 @@
           <button type="button" class="wp-swatch" data-wp="silvergrid" style="background:#141418;">Rejilla</button>
           <button type="button" class="wp-swatch" data-wp="silk" style="background:linear-gradient(135deg,#25272d,#09090b);">Seda</button>
           <button type="button" class="wp-swatch" data-wp="ivory" style="background:linear-gradient(135deg,#f4f5f7,#cfd4de);color:#141416;">Marfil</button>
-          <button type="button" id="customWpSwatch" class="wp-swatch" data-wp="custom" style="background:#2c2c2e;">Foto</button>
+          <button type="button" id="customWpSwatch" class="wp-swatch" data-wp="custom" style="background:#2c2c2e;">Foto/Video</button>
         </div>
       </div>
 
@@ -1019,9 +1191,12 @@
         <div class="setting-row">
           <div class="setting-row-text">
             <h4>Ajustes Gráficos · Gama Baja</h4>
-            <p>Aplica optimización automática para celulares lentos.</p>
+            <p>Optimiza GPU, RAM, videos y fluidez para celulares lentos.</p>
           </div>
-          <button id="applyLowEndPresetBtn" type="button" class="mini-chip">Activar Todo</button>
+          <div class="chip-row">
+            <button id="applyLowEndPresetBtn" type="button" class="mini-chip">Ultra Rápido</button>
+            <button id="resetPerfPresetBtn" type="button" class="mini-chip">Normal</button>
+          </div>
         </div>
 
         <div class="setting-row">
@@ -1042,10 +1217,42 @@
 
         <div class="setting-row">
           <div class="setting-row-text">
+            <h4>Quitar sombras y brillos</h4>
+            <p>Elimina sombras pesadas para renderizado ultra ligero.</p>
+          </div>
+          <button id="toggleNoShadows" type="button" class="switch-pill" aria-label="Quitar sombras"></button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Pausar videos de fondo / perfil</h4>
+            <p>Detiene reproducción automática para ahorrar batería y RAM.</p>
+          </div>
+          <button id="togglePauseVideos" type="button" class="switch-pill" aria-label="Pausar videos"></button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Limitar mensajes visibles (40)</h4>
+            <p>Mantiene ligera la lista en chats muy largos.</p>
+          </div>
+          <button id="toggleLimitDom" type="button" class="switch-pill" aria-label="Limitar mensajes"></button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-text">
             <h4>Modo ahorro de RAM / Fotos</h4>
-            <p>Comprime fotos y stickers al mínimo tamaño.</p>
+            <p>Comprime fotos y stickers al mínimo tamaño y oculta mini-avatares.</p>
           </div>
           <button id="toggleLiteMedia" type="button" class="switch-pill" aria-label="Ahorro multimedia"></button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-row-text">
+            <h4>Ocultar asistente Pou flotante</h4>
+            <p>Despeja la pantalla y ahorra memoria extra.</p>
+          </div>
+          <button id="toggleHidePou" type="button" class="switch-pill" aria-label="Ocultar Pou"></button>
         </div>
       </div>
 
@@ -1064,7 +1271,7 @@
     </div>
   </div>
 
-  <!-- PROFILE MODAL (OFFLINE STATIC OR ANIMATED BANNER + AVATAR + BIO + NAME) -->
+  <!-- PROFILE MODAL (OFFLINE STATIC/ANIMATED/VIDEO BANNER + AVATAR + FRAMES + BIO + NAME) -->
   <div id="profileModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Perfil Offline">
     <div class="glass-sheet-card">
       <div class="sheet-header">
@@ -1077,11 +1284,19 @@
       <div class="profile-preview-box">
         <div id="profileBannerPreview" class="profile-banner-area anim-banner-aurora">
           <img id="profileBannerImg" class="hidden" src="" alt="Banner" />
+          <video id="profileBannerVideo" class="hidden" autoplay loop muted playsinline></video>
         </div>
         <div class="profile-info-body">
-          <div id="profileAvatarPreview" class="profile-avatar-frame">
-            <span id="profileAvatarInitial">F</span>
-            <img id="profileAvatarImg" class="hidden" src="" alt="Avatar" />
+          <div id="profileAvatarWrap" class="profile-avatar-wrap frame-none">
+            <div id="profileAvatarPreview" class="profile-avatar-frame">
+              <span id="profileAvatarInitial">F</span>
+              <img id="profileAvatarImg" class="hidden" src="" alt="Avatar" />
+              <video id="profileAvatarVideo" class="hidden" autoplay loop muted playsinline></video>
+            </div>
+            <span id="profileCrownBadge" class="avatar-crown-badge hidden" aria-hidden="true">
+              <svg viewBox="0 0 24 18" width="22" height="16"><path d="M2 15L4 4l5 5 3-7 3 7 5-5 2 11z" fill="#f5f5f7" stroke="#141416" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </span>
+            <img id="profileFrameCustomImg" class="avatar-frame-overlay-img hidden" src="" alt="" />
           </div>
           <h3 id="profileDisplayName" style="font-family:var(--font-serif);font-size:1.2rem;">Usuario</h3>
           <p id="profileDisplayBio" style="font-size:0.82rem;color:var(--text-secondary);line-height:1.4;">Disponible en FinoMessage</p>
@@ -1089,8 +1304,9 @@
       </div>
 
       <div id="profileEditorControls" class="section-card">
-        <input id="profileBannerFileInput" type="file" accept="image/*" class="hidden" />
-        <input id="profileAvatarFileInput" type="file" accept="image/*" class="hidden" />
+        <input id="profileBannerFileInput" type="file" accept="image/*,video/*" class="hidden" />
+        <input id="profileAvatarFileInput" type="file" accept="image/*,video/*" class="hidden" />
+        <input id="customFrameFileInput" type="file" accept="image/*" class="hidden" />
 
         <div class="field-group">
           <label class="field-label" for="profileNameInput">Nombre visible</label>
@@ -1103,9 +1319,9 @@
         </div>
 
         <div class="field-group">
-          <span class="field-label">Banner (Imagen, GIF animado o Preset)</span>
+          <span class="field-label">Banner (Foto, GIF, Video o Preset)</span>
           <div class="chip-row">
-            <button id="pickBannerBtn" type="button" class="mini-chip">+ Foto / GIF</button>
+            <button id="pickBannerBtn" type="button" class="mini-chip">+ Foto / GIF / Video</button>
             <button type="button" class="mini-chip" data-banner-preset="anim-aurora">Animado Aurora</button>
             <button type="button" class="mini-chip" data-banner-preset="anim-silver">Animado Plata</button>
             <button type="button" class="mini-chip" data-banner-preset="static-dark">Estático Oscuro</button>
@@ -1113,11 +1329,56 @@
         </div>
 
         <div class="field-group">
-          <span class="field-label">Foto de Perfil (Imagen, GIF o Animado)</span>
+          <span class="field-label">Foto de Perfil (Foto, GIF, Video o Pulso)</span>
           <div class="chip-row">
-            <button id="pickAvatarBtn" type="button" class="mini-chip">+ Foto / GIF</button>
+            <button id="pickAvatarBtn" type="button" class="mini-chip">+ Foto / GIF / Video</button>
             <button id="toggleAnimAvatarBtn" type="button" class="mini-chip">Pulso Animado: Off</button>
-            <button id="clearAvatarBtn" type="button" class="mini-chip">Quitar foto</button>
+            <button id="clearAvatarBtn" type="button" class="mini-chip">Quitar</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Marco de Perfil (Predeterminado o Personalizado)</span>
+          <div class="chip-row">
+            <button type="button" class="mini-chip" data-frame-preset="none">Sin marco</button>
+            <button type="button" class="mini-chip" data-frame-preset="silver">Plata</button>
+            <button type="button" class="mini-chip" data-frame-preset="crystal">Cristal</button>
+            <button type="button" class="mini-chip" data-frame-preset="gold">Oro</button>
+            <button type="button" class="mini-chip" data-frame-preset="crown">Corona</button>
+            <button type="button" class="mini-chip" data-frame-preset="neon">Pulso Luz</button>
+            <button type="button" class="mini-chip" data-frame-preset="custom">Personalizado</button>
+          </div>
+        </div>
+
+        <div id="customFrameControls" class="section-card hidden" style="padding:10px;gap:8px;">
+          <div class="field-group">
+            <span class="field-label">Color del Marco</span>
+            <div class="color-dot-row">
+              <button type="button" class="color-dot" data-cf-color="#f5f5f7" style="background:#f5f5f7;" aria-label="Blanco"></button>
+              <button type="button" class="color-dot" data-cf-color="#a1a1aa" style="background:#a1a1aa;" aria-label="Plata"></button>
+              <button type="button" class="color-dot" data-cf-color="#eab308" style="background:#eab308;" aria-label="Dorado"></button>
+              <button type="button" class="color-dot" data-cf-color="#38bdf8" style="background:#38bdf8;" aria-label="Celeste"></button>
+              <button type="button" class="color-dot" data-cf-color="#f43f5e" style="background:#f43f5e;" aria-label="Carmesí"></button>
+              <input id="customFrameColorInput" type="color" value="#f5f5f7" style="width:32px;height:28px;border:none;background:transparent;cursor:pointer;" aria-label="Selector de color" />
+            </div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Estilo y Grosor</span>
+            <div class="chip-row">
+              <button type="button" class="mini-chip" data-cf-style="solid">Sólido</button>
+              <button type="button" class="mini-chip" data-cf-style="double">Doble</button>
+              <button type="button" class="mini-chip" data-cf-style="dashed">Punteado</button>
+              <button type="button" class="mini-chip" data-cf-width="3px">Fino</button>
+              <button type="button" class="mini-chip" data-cf-width="5px">Medio</button>
+              <button type="button" class="mini-chip" data-cf-width="7px">Grueso</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Imagen de Marco Propia (Opcional PNG)</span>
+            <div class="chip-row">
+              <button id="pickCustomFrameBtn" type="button" class="mini-chip">+ Subir Imagen</button>
+              <button id="clearCustomFrameImgBtn" type="button" class="mini-chip">Quitar Imagen</button>
+            </div>
           </div>
         </div>
 
@@ -1178,6 +1439,95 @@
       <div class="offline-btn-row">
         <button id="saveStickerOnlyBtn" type="button" class="btn-glass-action glass-interactive">Guardar en Pack</button>
         <button id="saveAndSendStickerBtn" type="button" class="btn-glass-action primary glass-interactive">Guardar y Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKER ACTION OPTIONS MODAL -->
+  <div id="stickerActionsModal" class="overlay-backdrop" role="dialog" aria-modal="true" aria-label="Opciones del Sticker">
+    <div class="glass-sheet-card">
+      <div class="sheet-header">
+        <h2 class="sheet-title">Opciones de Sticker</h2>
+        <button id="closeStickerActionsBtn" class="icon-circle-btn glass-interactive" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="sticker-action-stage">
+        <div class="sticker-action-preview-box">
+          <img id="stickerActionPreviewImg" src="" alt="Vista previa del sticker" />
+        </div>
+        <div class="sticker-action-meta">
+          <span id="stickerActionSenderLabel">Enviado en la sala</span>
+          <span id="stickerActionPackBadge" class="sticker-action-badge">Sticker nuevo</span>
+        </div>
+      </div>
+
+      <div class="sticker-action-list">
+        <button id="stickerActAddPackBtn" type="button" class="sticker-action-btn primary-action glass-interactive">
+          <span class="sticker-action-left">
+            <span class="sticker-action-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </span>
+            <span>
+              <span id="stickerActAddPackTitle" class="sticker-action-title">Añadir al paquete de stickers</span>
+              <span id="stickerActAddPackSub" class="sticker-action-sub">Guárdalo en tu bandeja offline y online</span>
+            </span>
+          </span>
+          <span class="sticker-action-arrow">›</span>
+        </button>
+
+        <button id="stickerActSaveGalleryBtn" type="button" class="sticker-action-btn glass-interactive">
+          <span class="sticker-action-left">
+            <span class="sticker-action-icon">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </span>
+            <span>
+              <span class="sticker-action-title">Guardar imagen en galería</span>
+              <span class="sticker-action-sub">Descargar como PNG en tu teléfono</span>
+            </span>
+          </span>
+          <span class="sticker-action-arrow">›</span>
+        </button>
+
+        <button id="stickerActSendBtn" type="button" class="sticker-action-btn glass-interactive">
+          <span class="sticker-action-left">
+            <span class="sticker-action-icon">
+              <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </span>
+            <span>
+              <span class="sticker-action-title">Enviar de nuevo al chat</span>
+              <span class="sticker-action-sub">Reenviar este sticker al instante</span>
+            </span>
+          </span>
+          <span class="sticker-action-arrow">›</span>
+        </button>
+
+        <button id="stickerActEditBtn" type="button" class="sticker-action-btn glass-interactive">
+          <span class="sticker-action-left">
+            <span class="sticker-action-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <span>
+              <span class="sticker-action-title">Editar en Estudio de Stickers</span>
+              <span class="sticker-action-sub">Añadir texto, borde o recortar forma</span>
+            </span>
+          </span>
+          <span class="sticker-action-arrow">›</span>
+        </button>
+
+        <button id="stickerActZoomBtn" type="button" class="sticker-action-btn glass-interactive">
+          <span class="sticker-action-left">
+            <span class="sticker-action-icon">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </span>
+            <span>
+              <span class="sticker-action-title">Ver en pantalla completa</span>
+              <span class="sticker-action-sub">Ampliar vista previa sin distracciones</span>
+            </span>
+          </span>
+          <span class="sticker-action-arrow">›</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1425,7 +1775,36 @@
           });
         }
 
-        return { getKV, setKV, getStickers, saveSticker, deleteSticker };
+        const activeMediaUrls = new Map();
+
+        async function saveMediaBlob(key, file) {
+          const buffer = await file.arrayBuffer();
+          await setKV(`media_${key}`, { buffer, type: file.type || 'video/mp4' });
+          return createMediaUrl(key, buffer, file.type || 'video/mp4');
+        }
+
+        function createMediaUrl(key, buffer, type) {
+          const prev = activeMediaUrls.get(key);
+          if (prev) { try { URL.revokeObjectURL(prev); } catch (_) {} }
+          const url = URL.createObjectURL(new Blob([buffer], { type }));
+          activeMediaUrls.set(key, url);
+          return url;
+        }
+
+        async function getMediaUrl(key) {
+          if (activeMediaUrls.has(key)) return activeMediaUrls.get(key);
+          const rec = await getKV(`media_${key}`);
+          if (rec && rec.buffer) return createMediaUrl(key, rec.buffer, rec.type || 'video/mp4');
+          return '';
+        }
+
+        async function deleteMedia(key) {
+          const prev = activeMediaUrls.get(key);
+          if (prev) { try { URL.revokeObjectURL(prev); } catch (_) {} activeMediaUrls.delete(key); }
+          await setKV(`media_${key}`, null);
+        }
+
+        return { getKV, setKV, getStickers, saveSticker, deleteSticker, saveMediaBlob, getMediaUrl, deleteMedia };
       })();
 
       // ---------- DOM REFERENCES ----------
@@ -1440,9 +1819,11 @@
       const segmentBtns = Array.from(document.querySelectorAll('.segment-btn'));
 
       const entryProfileBtn = document.getElementById('entryProfileBtn');
+      const entryAvatarWrap = document.getElementById('entryAvatarWrap');
       const entryAvatarMini = document.getElementById('entryAvatarMini');
       const entryProfileName = document.getElementById('entryProfileName');
       const chatProfileBtn = document.getElementById('chatProfileBtn');
+      const chatAvatarWrap = document.getElementById('chatAvatarWrap');
       const chatAvatarMini = document.getElementById('chatAvatarMini');
 
       const leaveRoomBtn = document.getElementById('leaveRoomBtn');
@@ -1455,6 +1836,7 @@
       const voiceCallBtn = document.getElementById('voiceCallBtn');
       const videoCallBtn = document.getElementById('videoCallBtn');
       const chatWallpaperLayer = document.getElementById('chatWallpaperLayer');
+      const chatWallpaperVideo = document.getElementById('chatWallpaperVideo');
 
       const messagesScroll = document.getElementById('messagesScroll');
       const emptyChatState = document.getElementById('emptyChatState');
@@ -1472,8 +1854,13 @@
       const closeSettingsBtn = document.getElementById('closeSettingsBtn');
       const toggleNoBlur = document.getElementById('toggleNoBlur');
       const toggleNoAnim = document.getElementById('toggleNoAnim');
+      const toggleNoShadows = document.getElementById('toggleNoShadows');
+      const togglePauseVideos = document.getElementById('togglePauseVideos');
+      const toggleLimitDom = document.getElementById('toggleLimitDom');
       const toggleLiteMedia = document.getElementById('toggleLiteMedia');
+      const toggleHidePou = document.getElementById('toggleHidePou');
       const applyLowEndPresetBtn = document.getElementById('applyLowEndPresetBtn');
+      const resetPerfPresetBtn = document.getElementById('resetPerfPresetBtn');
       const pickWallpaperBtn = document.getElementById('pickWallpaperBtn');
       const wallpaperFileInput = document.getElementById('wallpaperFileInput');
       const customWpSwatch = document.getElementById('customWpSwatch');
@@ -1485,9 +1872,14 @@
       const profileEditorControls = document.getElementById('profileEditorControls');
       const profileBannerPreview = document.getElementById('profileBannerPreview');
       const profileBannerImg = document.getElementById('profileBannerImg');
+      const profileBannerVideo = document.getElementById('profileBannerVideo');
+      const profileAvatarWrap = document.getElementById('profileAvatarWrap');
       const profileAvatarPreview = document.getElementById('profileAvatarPreview');
       const profileAvatarInitial = document.getElementById('profileAvatarInitial');
       const profileAvatarImg = document.getElementById('profileAvatarImg');
+      const profileAvatarVideo = document.getElementById('profileAvatarVideo');
+      const profileCrownBadge = document.getElementById('profileCrownBadge');
+      const profileFrameCustomImg = document.getElementById('profileFrameCustomImg');
       const profileDisplayName = document.getElementById('profileDisplayName');
       const profileDisplayBio = document.getElementById('profileDisplayBio');
       const profileNameInput = document.getElementById('profileNameInput');
@@ -1498,6 +1890,11 @@
       const profileAvatarFileInput = document.getElementById('profileAvatarFileInput');
       const toggleAnimAvatarBtn = document.getElementById('toggleAnimAvatarBtn');
       const clearAvatarBtn = document.getElementById('clearAvatarBtn');
+      const customFrameControls = document.getElementById('customFrameControls');
+      const customFrameColorInput = document.getElementById('customFrameColorInput');
+      const pickCustomFrameBtn = document.getElementById('pickCustomFrameBtn');
+      const customFrameFileInput = document.getElementById('customFrameFileInput');
+      const clearCustomFrameImgBtn = document.getElementById('clearCustomFrameImgBtn');
       const saveProfileBtn = document.getElementById('saveProfileBtn');
 
       // Sticker Tray & Studio DOM
@@ -1517,6 +1914,18 @@
       const stickerTextInput = document.getElementById('stickerTextInput');
       const saveStickerOnlyBtn = document.getElementById('saveStickerOnlyBtn');
       const saveAndSendStickerBtn = document.getElementById('saveAndSendStickerBtn');
+      const stickerActionsModal = document.getElementById('stickerActionsModal');
+      const closeStickerActionsBtn = document.getElementById('closeStickerActionsBtn');
+      const stickerActionPreviewImg = document.getElementById('stickerActionPreviewImg');
+      const stickerActionSenderLabel = document.getElementById('stickerActionSenderLabel');
+      const stickerActionPackBadge = document.getElementById('stickerActionPackBadge');
+      const stickerActAddPackBtn = document.getElementById('stickerActAddPackBtn');
+      const stickerActAddPackTitle = document.getElementById('stickerActAddPackTitle');
+      const stickerActAddPackSub = document.getElementById('stickerActAddPackSub');
+      const stickerActSaveGalleryBtn = document.getElementById('stickerActSaveGalleryBtn');
+      const stickerActSendBtn = document.getElementById('stickerActSendBtn');
+      const stickerActEditBtn = document.getElementById('stickerActEditBtn');
+      const stickerActZoomBtn = document.getElementById('stickerActZoomBtn');
 
       // Tutorial, Offline Hub, Pou, Calls, Lightbox
       const tutorialModal = document.getElementById('tutorialModal');
@@ -1640,19 +2049,36 @@
         theme: 'dark',
         wallpaper: 'default',
         customWallpaperData: '',
+        customWallpaperIsVideo: false,
         noBlur: false,
         noAnim: false,
-        liteMedia: false
+        noShadows: false,
+        pauseVideos: false,
+        limitDom: false,
+        liteMedia: false,
+        hidePou: false
       };
+
+      // Runtime Blob URLs for offline videos
+      let wallpaperVideoUrl = '';
+      let myBannerVideoUrl = '';
+      let myAvatarVideoUrl = '';
 
       // Offline Profile State
       let myProfile = {
         name: localStorage.getItem(STORAGE_NAME) || 'Usuario',
         bio: 'Disponible en FinoMessage',
         avatarData: '',
+        avatarIsVideo: false,
         avatarPulse: false,
         bannerMode: 'anim-aurora',
-        bannerData: ''
+        bannerData: '',
+        bannerIsVideo: false,
+        framePreset: 'none',
+        customFrameColor: '#f5f5f7',
+        customFrameStyle: 'solid',
+        customFrameWidth: '4px',
+        customFrameImg: ''
       };
 
       // Custom Stickers
@@ -1690,11 +2116,57 @@
         return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
+      function captureVideoPoster(videoUrl) {
+        return new Promise((resolve) => {
+          const v = document.createElement('video');
+          v.muted = true;
+          v.playsInline = true;
+          v.preload = 'metadata';
+          const cleanup = () => { v.src = ''; };
+          v.onloadeddata = () => {
+            try { v.currentTime = Math.min(0.2, (v.duration || 1) * 0.1); } catch (_) { drawFrame(); }
+          };
+          const drawFrame = () => {
+            try {
+              const c = document.createElement('canvas');
+              c.width = 180; c.height = 180;
+              const ctx = c.getContext('2d');
+              const vw = v.videoWidth || 180, vh = v.videoHeight || 180;
+              const side = Math.min(vw, vh);
+              ctx.drawImage(v, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, 180, 180);
+              resolve(c.toDataURL('image/jpeg', 0.72));
+            } catch (_) { resolve(''); }
+            finally { cleanup(); }
+          };
+          v.onseeked = drawFrame;
+          v.onerror = () => { cleanup(); resolve(''); };
+          v.src = videoUrl;
+        });
+      }
+
+      function syncVideoPlaybackState(videoEl, shouldShow) {
+        if (!videoEl) return;
+        if (!shouldShow) {
+          videoEl.classList.add('hidden');
+          try { videoEl.pause(); } catch (_) {}
+          return;
+        }
+        videoEl.classList.remove('hidden');
+        if (appSettings.pauseVideos) {
+          try { videoEl.pause(); } catch (_) {}
+        } else {
+          videoEl.play().catch(() => {});
+        }
+      }
+
       // ---------- SETTINGS, THEMES, WALLPAPERS & LOW-END OPTIMIZATIONS ----------
       function applySettingsToDom() {
         document.body.setAttribute('data-theme', appSettings.theme);
         document.body.classList.toggle('perf-noblur', appSettings.noBlur);
         document.body.classList.toggle('perf-noanim', appSettings.noAnim);
+        document.body.classList.toggle('perf-noshadow', appSettings.noShadows);
+        document.body.classList.toggle('perf-compact', appSettings.liteMedia);
+        document.body.classList.toggle('perf-hidepou', appSettings.hidePou);
 
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) metaTheme.content = appSettings.theme === 'light' ? '#eef0f4' : '#050505';
@@ -1705,18 +2177,39 @@
 
         toggleNoBlur.classList.toggle('on', appSettings.noBlur);
         toggleNoAnim.classList.toggle('on', appSettings.noAnim);
+        toggleNoShadows.classList.toggle('on', appSettings.noShadows);
+        togglePauseVideos.classList.toggle('on', appSettings.pauseVideos);
+        toggleLimitDom.classList.toggle('on', appSettings.limitDom);
         toggleLiteMedia.classList.toggle('on', appSettings.liteMedia);
+        toggleHidePou.classList.toggle('on', appSettings.hidePou);
 
-        // Chat wallpaper
+        // Chat wallpaper (supports photo & video)
         chatWallpaperLayer.className = 'chat-wallpaper-layer';
         chatWallpaperLayer.style.backgroundImage = '';
-        if (appSettings.wallpaper === 'custom' && appSettings.customWallpaperData) {
+        if (appSettings.wallpaper === 'custom' && appSettings.customWallpaperIsVideo && wallpaperVideoUrl) {
+          chatWallpaperLayer.classList.add('wp-video');
+          if (chatWallpaperVideo.src !== wallpaperVideoUrl) chatWallpaperVideo.src = wallpaperVideoUrl;
+          syncVideoPlaybackState(chatWallpaperVideo, true);
+          customWpSwatch.style.backgroundImage = '';
+          customWpSwatch.textContent = 'Video';
+        } else if (appSettings.wallpaper === 'custom' && appSettings.customWallpaperData) {
+          syncVideoPlaybackState(chatWallpaperVideo, false);
           chatWallpaperLayer.classList.add('wp-custom');
           chatWallpaperLayer.style.backgroundImage = `url("${appSettings.customWallpaperData}")`;
           customWpSwatch.style.backgroundImage = `url("${appSettings.customWallpaperData}")`;
+          customWpSwatch.textContent = 'Foto';
         } else {
+          syncVideoPlaybackState(chatWallpaperVideo, false);
           chatWallpaperLayer.classList.add(`wp-${appSettings.wallpaper || 'default'}`);
         }
+
+        // Sync any profile videos with pauseVideos setting
+        syncVideoPlaybackState(profileBannerVideo, !profileBannerVideo.classList.contains('hidden'));
+        syncVideoPlaybackState(profileAvatarVideo, !profileAvatarVideo.classList.contains('hidden'));
+        document.querySelectorAll('.mini-avatar-circle video').forEach(v => {
+          if (appSettings.pauseVideos) { try { v.pause(); } catch (_) {} }
+          else { v.play().catch(() => {}); }
+        });
 
         document.querySelectorAll('[data-wp]').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.wp === appSettings.wallpaper);
@@ -1750,7 +2243,7 @@
       document.querySelectorAll('[data-wp]').forEach(btn => {
         btn.addEventListener('click', () => {
           const wp = btn.dataset.wp;
-          if (wp === 'custom' && !appSettings.customWallpaperData) {
+          if (wp === 'custom' && !appSettings.customWallpaperData && !wallpaperVideoUrl) {
             wallpaperFileInput.click();
             return;
           }
@@ -1769,26 +2262,59 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
-          const maxDim = appSettings.liteMedia ? 720 : 1080;
-          appSettings.customWallpaperData = await compressImageFile(file, maxDim, 0.72, 420000);
-          appSettings.wallpaper = 'custom';
-          await saveSettings();
-          showToast('Fondo guardado offline');
+          if (file.type && file.type.startsWith('video/')) {
+            if (file.size > 40000000) return showToast('Usa un video menor a 40 MB');
+            showToast('Guardando video de fondo…');
+            wallpaperVideoUrl = await FinoDB.saveMediaBlob('wallpaper_video', file);
+            appSettings.customWallpaperIsVideo = true;
+            appSettings.customWallpaperData = '';
+            appSettings.wallpaper = 'custom';
+            await saveSettings();
+            showToast('Video de fondo guardado offline');
+          } else {
+            const maxDim = appSettings.liteMedia ? 720 : 1080;
+            appSettings.customWallpaperData = await compressImageFile(file, maxDim, 0.72, 420000);
+            appSettings.customWallpaperIsVideo = false;
+            await FinoDB.deleteMedia('wallpaper_video');
+            wallpaperVideoUrl = '';
+            appSettings.wallpaper = 'custom';
+            await saveSettings();
+            showToast('Fondo guardado offline');
+          }
         } catch (_) {
-          showToast('No se pudo cargar la imagen');
+          showToast('No se pudo cargar el archivo');
         }
       });
 
       toggleNoBlur.addEventListener('click', () => { appSettings.noBlur = !appSettings.noBlur; saveSettings(); });
       toggleNoAnim.addEventListener('click', () => { appSettings.noAnim = !appSettings.noAnim; saveSettings(); });
+      toggleNoShadows.addEventListener('click', () => { appSettings.noShadows = !appSettings.noShadows; saveSettings(); });
+      togglePauseVideos.addEventListener('click', () => { appSettings.pauseVideos = !appSettings.pauseVideos; saveSettings(); });
+      toggleLimitDom.addEventListener('click', () => { appSettings.limitDom = !appSettings.limitDom; saveSettings(); });
       toggleLiteMedia.addEventListener('click', () => { appSettings.liteMedia = !appSettings.liteMedia; saveSettings(); });
+      toggleHidePou.addEventListener('click', () => { appSettings.hidePou = !appSettings.hidePou; saveSettings(); });
 
       applyLowEndPresetBtn.addEventListener('click', () => {
         appSettings.noBlur = true;
         appSettings.noAnim = true;
+        appSettings.noShadows = true;
+        appSettings.pauseVideos = true;
+        appSettings.limitDom = true;
         appSettings.liteMedia = true;
         saveSettings();
-        showToast('Modo Gama Baja activado');
+        showToast('Modo Ultra Gama Baja activado');
+      });
+
+      resetPerfPresetBtn.addEventListener('click', () => {
+        appSettings.noBlur = false;
+        appSettings.noAnim = false;
+        appSettings.noShadows = false;
+        appSettings.pauseVideos = false;
+        appSettings.limitDom = false;
+        appSettings.liteMedia = false;
+        appSettings.hidePou = false;
+        saveSettings();
+        showToast('Gráficos normales restaurados');
       });
 
       document.querySelectorAll('[data-switch-mode]').forEach(btn => {
@@ -1806,15 +2332,55 @@
         });
       });
 
-      // ---------- OFFLINE PROFILE (STATIC & ANIMATED BANNER/AVATAR) ----------
+      // ---------- OFFLINE PROFILE (FOTO / GIF / VIDEO + MARCO DE PERFIL) ----------
+      function applyFrameClassesToWrap(wrapEl, profileObj) {
+        if (!wrapEl) return;
+        const preset = profileObj.framePreset || 'none';
+        wrapEl.classList.remove('frame-none', 'frame-silver', 'frame-crystal', 'frame-gold', 'frame-crown', 'frame-neon', 'frame-custom-style');
+        if (preset === 'custom') {
+          if (profileObj.customFrameImg) {
+            wrapEl.classList.add('frame-none');
+          } else {
+            wrapEl.classList.add('frame-custom-style');
+            wrapEl.style.setProperty('--cf-color', profileObj.customFrameColor || '#f5f5f7');
+            wrapEl.style.setProperty('--cf-style', profileObj.customFrameStyle || 'solid');
+            wrapEl.style.setProperty('--cf-width', profileObj.customFrameWidth || '4px');
+          }
+        } else {
+          wrapEl.classList.add(`frame-${preset}`);
+        }
+      }
+
       function renderMiniAvatars() {
         const initial = (myProfile.name || 'F').trim()[0]?.toUpperCase() || 'F';
         entryProfileName.textContent = myProfile.name || 'Mi Perfil';
-        [entryAvatarMini, chatAvatarMini].forEach(el => {
-          if (myProfile.avatarData) {
-            el.innerHTML = `<img src="${myProfile.avatarData}" alt="Avatar" />`;
+        [
+          { wrap: entryAvatarWrap, inner: entryAvatarMini },
+          { wrap: chatAvatarWrap, inner: chatAvatarMini }
+        ].forEach(({ wrap, inner }) => {
+          applyFrameClassesToWrap(wrap, myProfile);
+          if (myProfile.avatarIsVideo && myAvatarVideoUrl) {
+            inner.innerHTML = `<video src="${myAvatarVideoUrl}" autoplay loop muted playsinline></video>`;
+            const v = inner.querySelector('video');
+            if (v && appSettings.pauseVideos) { try { v.pause(); } catch (_) {} }
+          } else if (myProfile.avatarData) {
+            inner.innerHTML = `<img src="${myProfile.avatarData}" alt="Avatar" />`;
           } else {
-            el.textContent = initial;
+            inner.textContent = initial;
+          }
+          // Crown or custom PNG overlay on mini wraps
+          wrap.querySelectorAll('.avatar-crown-badge, .avatar-frame-overlay-img').forEach(n => n.remove());
+          if (myProfile.framePreset === 'crown') {
+            const c = document.createElement('span');
+            c.className = 'avatar-crown-badge';
+            c.innerHTML = '<svg viewBox="0 0 24 18" width="13" height="10"><path d="M2 15L4 4l5 5 3-7 3 7 5-5 2 11z" fill="#f5f5f7" stroke="#141416" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+            wrap.appendChild(c);
+          } else if (myProfile.framePreset === 'custom' && myProfile.customFrameImg) {
+            const fImg = document.createElement('img');
+            fImg.className = 'avatar-frame-overlay-img';
+            fImg.src = myProfile.customFrameImg;
+            fImg.alt = '';
+            wrap.appendChild(fImg);
           }
         });
       }
@@ -1826,27 +2392,64 @@
         profileDisplayName.textContent = profileObj.name || 'Usuario';
         profileDisplayBio.textContent = profileObj.bio || 'Disponible en FinoMessage';
 
-        // Banner
+        // Banner (Preset, Foto/GIF, or Video)
         profileBannerPreview.className = 'profile-banner-area';
-        if (profileObj.bannerMode === 'custom' && profileObj.bannerData) {
+        const hasBannerVid = isOwn && profileObj.bannerIsVideo && myBannerVideoUrl;
+        if (hasBannerVid) {
+          profileBannerImg.classList.add('hidden');
+          if (profileBannerVideo.src !== myBannerVideoUrl) profileBannerVideo.src = myBannerVideoUrl;
+          syncVideoPlaybackState(profileBannerVideo, true);
+        } else if (profileObj.bannerMode === 'custom' && profileObj.bannerData) {
+          syncVideoPlaybackState(profileBannerVideo, false);
           profileBannerImg.src = profileObj.bannerData;
           profileBannerImg.classList.remove('hidden');
         } else {
+          syncVideoPlaybackState(profileBannerVideo, false);
           profileBannerImg.classList.add('hidden');
           if (profileObj.bannerMode === 'anim-aurora') profileBannerPreview.classList.add('anim-banner-aurora');
           else if (profileObj.bannerMode === 'anim-silver') profileBannerPreview.classList.add('anim-banner-silver');
         }
 
-        // Avatar
+        // Avatar (Initial, Foto/GIF, or Video)
         profileAvatarPreview.classList.toggle('anim-avatar-pulse', Boolean(profileObj.avatarPulse));
-        if (profileObj.avatarData) {
+        const hasAvatarVid = isOwn && profileObj.avatarIsVideo && myAvatarVideoUrl;
+        if (hasAvatarVid) {
+          profileAvatarImg.classList.add('hidden');
+          profileAvatarInitial.classList.add('hidden');
+          if (profileAvatarVideo.src !== myAvatarVideoUrl) profileAvatarVideo.src = myAvatarVideoUrl;
+          syncVideoPlaybackState(profileAvatarVideo, true);
+        } else if (profileObj.avatarData) {
+          syncVideoPlaybackState(profileAvatarVideo, false);
           profileAvatarImg.src = profileObj.avatarData;
           profileAvatarImg.classList.remove('hidden');
           profileAvatarInitial.classList.add('hidden');
         } else {
+          syncVideoPlaybackState(profileAvatarVideo, false);
           profileAvatarImg.classList.add('hidden');
           profileAvatarInitial.classList.remove('hidden');
           profileAvatarInitial.textContent = (profileObj.name || 'F').trim()[0]?.toUpperCase() || 'F';
+        }
+
+        // Frame (Preset or Custom)
+        applyFrameClassesToWrap(profileAvatarWrap, profileObj);
+        profileCrownBadge.classList.toggle('hidden', profileObj.framePreset !== 'crown');
+        if (profileObj.framePreset === 'custom' && profileObj.customFrameImg) {
+          profileFrameCustomImg.src = profileObj.customFrameImg;
+          profileFrameCustomImg.classList.remove('hidden');
+        } else {
+          profileFrameCustomImg.classList.add('hidden');
+        }
+
+        if (isOwn) {
+          const activePreset = profileObj.framePreset || 'none';
+          document.querySelectorAll('[data-frame-preset]').forEach(b => {
+            b.classList.toggle('active', b.dataset.framePreset === activePreset);
+          });
+          customFrameControls.classList.toggle('hidden', activePreset !== 'custom');
+          customFrameColorInput.value = profileObj.customFrameColor || '#f5f5f7';
+          document.querySelectorAll('[data-cf-color]').forEach(d => d.classList.toggle('active', d.dataset.cfColor === profileObj.customFrameColor));
+          document.querySelectorAll('[data-cf-style]').forEach(b => b.classList.toggle('active', b.dataset.cfStyle === profileObj.customFrameStyle));
+          document.querySelectorAll('[data-cf-width]').forEach(b => b.classList.toggle('active', b.dataset.cfWidth === profileObj.customFrameWidth));
         }
       }
 
@@ -1865,10 +2468,71 @@
       profileModal.addEventListener('click', (e) => { if (e.target === profileModal) profileModal.classList.remove('open'); });
 
       document.querySelectorAll('[data-banner-preset]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           myProfile.bannerMode = btn.dataset.bannerPreset;
+          myProfile.bannerIsVideo = false;
+          await FinoDB.deleteMedia('banner_video');
+          myBannerVideoUrl = '';
           renderProfileModalView(myProfile, true);
         });
+      });
+
+      document.querySelectorAll('[data-frame-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          myProfile.framePreset = btn.dataset.framePreset;
+          renderProfileModalView(myProfile, true);
+        });
+      });
+
+      document.querySelectorAll('[data-cf-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          myProfile.customFrameColor = btn.dataset.cfColor;
+          renderProfileModalView(myProfile, true);
+        });
+      });
+      customFrameColorInput.addEventListener('input', () => {
+        myProfile.customFrameColor = customFrameColorInput.value;
+        renderProfileModalView(myProfile, true);
+      });
+      document.querySelectorAll('[data-cf-style]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          myProfile.customFrameStyle = btn.dataset.cfStyle;
+          renderProfileModalView(myProfile, true);
+        });
+      });
+      document.querySelectorAll('[data-cf-width]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          myProfile.customFrameWidth = btn.dataset.cfWidth;
+          renderProfileModalView(myProfile, true);
+        });
+      });
+
+      pickCustomFrameBtn.addEventListener('click', () => { customFrameFileInput.value = ''; customFrameFileInput.click(); });
+      customFrameFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const c = document.createElement('canvas');
+              c.width = 200; c.height = 200;
+              c.getContext('2d').drawImage(img, 0, 0, 200, 200);
+              myProfile.customFrameImg = c.toDataURL('image/png');
+              myProfile.framePreset = 'custom';
+              renderProfileModalView(myProfile, true);
+              showToast('Marco personalizado cargado');
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        } catch (_) { showToast('Error al cargar marco'); }
+      });
+
+      clearCustomFrameImgBtn.addEventListener('click', () => {
+        myProfile.customFrameImg = '';
+        renderProfileModalView(myProfile, true);
       });
 
       pickBannerBtn.addEventListener('click', () => { profileBannerFileInput.value = ''; profileBannerFileInput.click(); });
@@ -1891,10 +2555,23 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
-          myProfile.bannerData = await readAnimatedOrStaticImage(file, 720, 260000);
-          myProfile.bannerMode = 'custom';
-          renderProfileModalView(myProfile, true);
-          showToast('Banner cargado');
+          if (file.type && file.type.startsWith('video/')) {
+            if (file.size > 35000000) return showToast('Usa un video menor a 35 MB');
+            myBannerVideoUrl = await FinoDB.saveMediaBlob('banner_video', file);
+            myProfile.bannerIsVideo = true;
+            myProfile.bannerMode = 'custom';
+            myProfile.bannerData = await captureVideoPoster(myBannerVideoUrl);
+            renderProfileModalView(myProfile, true);
+            showToast('Video de banner cargado');
+          } else {
+            myProfile.bannerData = await readAnimatedOrStaticImage(file, 720, 260000);
+            myProfile.bannerIsVideo = false;
+            await FinoDB.deleteMedia('banner_video');
+            myBannerVideoUrl = '';
+            myProfile.bannerMode = 'custom';
+            renderProfileModalView(myProfile, true);
+            showToast('Banner cargado');
+          }
         } catch (_) { showToast('Error al cargar banner'); }
       });
 
@@ -1902,9 +2579,21 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
-          myProfile.avatarData = await readAnimatedOrStaticImage(file, 260, 85000);
-          renderProfileModalView(myProfile, true);
-          showToast('Foto de perfil cargada');
+          if (file.type && file.type.startsWith('video/')) {
+            if (file.size > 25000000) return showToast('Usa un video menor a 25 MB');
+            myAvatarVideoUrl = await FinoDB.saveMediaBlob('avatar_video', file);
+            myProfile.avatarIsVideo = true;
+            myProfile.avatarData = await captureVideoPoster(myAvatarVideoUrl);
+            renderProfileModalView(myProfile, true);
+            showToast('Video de perfil cargado');
+          } else {
+            myProfile.avatarData = await readAnimatedOrStaticImage(file, 260, 85000);
+            myProfile.avatarIsVideo = false;
+            await FinoDB.deleteMedia('avatar_video');
+            myAvatarVideoUrl = '';
+            renderProfileModalView(myProfile, true);
+            showToast('Foto de perfil cargada');
+          }
         } catch (_) { showToast('Error al cargar foto'); }
       });
 
@@ -1915,8 +2604,11 @@
         renderProfileModalView(myProfile, true);
       });
 
-      clearAvatarBtn.addEventListener('click', () => {
+      clearAvatarBtn.addEventListener('click', async () => {
         myProfile.avatarData = '';
+        myProfile.avatarIsVideo = false;
+        await FinoDB.deleteMedia('avatar_video');
+        myAvatarVideoUrl = '';
         renderProfileModalView(myProfile, true);
       });
 
@@ -1940,6 +2632,7 @@
       function broadcastMyProfile() {
         const compactAvatar = (myProfile.avatarData && myProfile.avatarData.length < 75000) ? myProfile.avatarData : '';
         const compactBanner = (myProfile.bannerData && myProfile.bannerData.length < 120000) ? myProfile.bannerData : '';
+        const compactFrameImg = (myProfile.customFrameImg && myProfile.customFrameImg.length < 36000) ? myProfile.customFrameImg : '';
         const profPayload = {
           kind: 'profile',
           room: currentRoom,
@@ -1950,6 +2643,11 @@
           avatarPulse: myProfile.avatarPulse,
           bannerMode: myProfile.bannerMode,
           bannerData: compactBanner,
+          framePreset: myProfile.framePreset,
+          customFrameColor: myProfile.customFrameColor,
+          customFrameStyle: myProfile.customFrameStyle,
+          customFrameWidth: myProfile.customFrameWidth,
+          customFrameImg: compactFrameImg,
           peerId: myPeerId,
           online: true,
           ts: Date.now()
@@ -1965,6 +2663,10 @@
               avatarData: compactAvatar,
               avatarPulse: myProfile.avatarPulse,
               bannerMode: myProfile.bannerMode,
+              framePreset: myProfile.framePreset,
+              customFrameColor: myProfile.customFrameColor,
+              customFrameStyle: myProfile.customFrameStyle,
+              customFrameWidth: myProfile.customFrameWidth,
               online: true,
               ts: Date.now()
             });
@@ -2203,6 +2905,139 @@
           stickerStudioModal.classList.remove('open');
           sendStickerPayload(d);
         }
+      });
+
+      // ---------- STICKER ACTION SHEET (ON CLICK IN CHAT) ----------
+      let currentActionStickerSrc = '';
+
+      function findCustomStickerMatch(src) {
+        if (!src) return null;
+        return customStickers.find(s => s.data === src) || null;
+      }
+
+      function refreshStickerActionPackState() {
+        const existing = findCustomStickerMatch(currentActionStickerSrc);
+        if (existing) {
+          stickerActionPackBadge.textContent = 'En tu paquete';
+          stickerActionPackBadge.classList.add('saved');
+          stickerActAddPackTitle.textContent = 'Quitar de mi paquete';
+          stickerActAddPackSub.textContent = 'Ya guardado · Toca si deseas eliminarlo';
+          stickerActAddPackBtn.classList.remove('primary-action');
+        } else {
+          stickerActionPackBadge.textContent = 'Sticker disponible';
+          stickerActionPackBadge.classList.remove('saved');
+          stickerActAddPackTitle.textContent = 'Añadir al paquete de stickers';
+          stickerActAddPackSub.textContent = 'Guárdalo en tu bandeja offline y online';
+          stickerActAddPackBtn.classList.add('primary-action');
+        }
+      }
+
+      function openStickerActions(msg) {
+        if (!msg || !msg.sticker) return;
+        currentActionStickerSrc = msg.sticker;
+        stickerActionPreviewImg.src = msg.sticker;
+        const isMine = myKnownIds.has(String(msg.senderId || ''));
+        stickerActionSenderLabel.textContent = isMine
+          ? 'Enviado por ti'
+          : `De ${msg.senderName || 'Participante'}`;
+        refreshStickerActionPackState();
+        stickerActionsModal.classList.add('open');
+      }
+
+      function closeStickerActions() {
+        stickerActionsModal.classList.remove('open');
+      }
+
+      closeStickerActionsBtn.addEventListener('click', closeStickerActions);
+      stickerActionsModal.addEventListener('click', (e) => {
+        if (e.target === stickerActionsModal) closeStickerActions();
+      });
+
+      stickerActAddPackBtn.addEventListener('click', async () => {
+        if (!currentActionStickerSrc) return;
+        const existing = findCustomStickerMatch(currentActionStickerSrc);
+        if (existing) {
+          await FinoDB.deleteSticker(existing.id);
+          customStickers = customStickers.filter(s => s.id !== existing.id);
+          renderStickerTray();
+          refreshStickerActionPackState();
+          showToast('Sticker quitado de tu paquete');
+          return;
+        }
+        const obj = { id: `st_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, data: currentActionStickerSrc, ts: Date.now() };
+        await FinoDB.saveSticker(obj);
+        customStickers.push(obj);
+        renderStickerTray();
+        refreshStickerActionPackState();
+        showToast('Añadido a tu paquete de stickers');
+      });
+
+      function convertStickerToPngDataUrl(src) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const w = Math.max(128, Math.min(512, img.naturalWidth || 256));
+            const h = Math.max(128, Math.min(512, img.naturalHeight || 256));
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/png'));
+          };
+          img.onerror = () => resolve(src.startsWith('data:image/') ? src : '');
+          img.src = src;
+        });
+      }
+
+      stickerActSaveGalleryBtn.addEventListener('click', async () => {
+        if (!currentActionStickerSrc) return;
+        const pngDataUrl = await convertStickerToPngDataUrl(currentActionStickerSrc);
+        if (!pngDataUrl) {
+          showToast('No se pudo preparar la imagen');
+          return;
+        }
+        const fileName = `FinoMessage_Sticker_${Date.now()}.png`;
+        if (hasNativeOffline && typeof window.AndroidOffline.saveImageToGallery === 'function') {
+          window.AndroidOffline.saveImageToGallery(pngDataUrl, fileName);
+          closeStickerActions();
+        } else {
+          const a = document.createElement('a');
+          a.href = pngDataUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          closeStickerActions();
+          showToast('Sticker descargado');
+        }
+      });
+
+      stickerActSendBtn.addEventListener('click', () => {
+        if (!currentActionStickerSrc) return;
+        const src = currentActionStickerSrc;
+        closeStickerActions();
+        sendStickerPayload(src);
+        showToast('Sticker reenviado');
+      });
+
+      stickerActEditBtn.addEventListener('click', () => {
+        if (!currentActionStickerSrc) return;
+        const img = new Image();
+        img.onload = () => {
+          studioSourceImg = img;
+          studioBgColor = null;
+          closeStickerActions();
+          drawStickerStudioPreview();
+          stickerStudioModal.classList.add('open');
+        };
+        img.src = currentActionStickerSrc;
+      });
+
+      stickerActZoomBtn.addEventListener('click', () => {
+        if (!currentActionStickerSrc) return;
+        const src = currentActionStickerSrc;
+        closeStickerActions();
+        openLightbox(src);
       });
 
       function sendStickerPayload(stickerSrc) {
@@ -2807,6 +3642,10 @@
           if (ev.error) showToast(ev.status);
           return;
         }
+        if (ev.type === 'image_saved') {
+          showToast(ev.message || (ev.ok ? 'Sticker guardado' : 'Error al guardar'));
+          return;
+        }
         if (ev.type === 'hotspot_started') {
           hotspotCredCard.classList.remove('hidden');
           hotspotSsid.textContent = ev.ssid || 'FinoMessage-WiFi';
@@ -2962,7 +3801,7 @@
           stImg.alt = 'Sticker';
           stImg.decoding = 'async';
           stImg.addEventListener('load', keepScrollBottomIfNear, { once: true });
-          stImg.addEventListener('click', () => openLightbox(msg.sticker));
+          stImg.addEventListener('click', () => openStickerActions(msg));
           bubble.appendChild(stImg);
         }
 
@@ -3022,6 +3861,12 @@
           if (anchor) messagesScroll.insertBefore(row, anchor);
           else messagesScroll.appendChild(row);
           insertedNew = true;
+        }
+
+        if (appSettings.limitDom) {
+          const allRows = messagesScroll.querySelectorAll('.msg-row');
+          const excess = allRows.length - 40;
+          for (let i = 0; i < excess; i++) allRows[i].remove();
         }
 
         if (insertedNew && wasNearBottom) {
@@ -3338,6 +4183,7 @@
 
       window.handleAndroidBack = () => {
         if (lightboxOverlay.classList.contains('open')) { closeLightbox(); return true; }
+        if (stickerActionsModal.classList.contains('open')) { closeStickerActions(); return true; }
         if (stickerStudioModal.classList.contains('open')) { stickerStudioModal.classList.remove('open'); return true; }
         if (settingsModal.classList.contains('open')) { settingsModal.classList.remove('open'); return true; }
         if (profileModal.classList.contains('open')) { profileModal.classList.remove('open'); return true; }
@@ -3354,10 +4200,19 @@
       (async () => {
         const savedSettings = await FinoDB.getKV('settings');
         if (savedSettings) appSettings = { ...appSettings, ...savedSettings };
+        if (appSettings.customWallpaperIsVideo) {
+          wallpaperVideoUrl = await FinoDB.getMediaUrl('wallpaper_video');
+        }
         applySettingsToDom();
 
         const savedProfile = await FinoDB.getKV('profile');
         if (savedProfile) myProfile = { ...myProfile, ...savedProfile };
+        if (myProfile.bannerIsVideo) {
+          myBannerVideoUrl = await FinoDB.getMediaUrl('banner_video');
+        }
+        if (myProfile.avatarIsVideo) {
+          myAvatarVideoUrl = await FinoDB.getMediaUrl('avatar_video');
+        }
         if (!usernameInput.value && myProfile.name && myProfile.name !== 'Usuario') {
           usernameInput.value = myProfile.name;
         }
